@@ -18,11 +18,12 @@ import {
   InviteeEvaluation
 } from '../../../core/models/candidate.models';
 import { OfferDraftModalComponent } from '../offer-draft-modal/offer-draft-modal.component';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 
 @Component({
   selector: 'app-recruiter-interviews',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, OfferDraftModalComponent],
+  imports: [CommonModule, RouterLink, FormsModule, OfferDraftModalComponent, AppIconComponent],
   templateUrl: './interviews.component.html'
 })
 export class RecruiterInterviewsComponent implements OnInit {
@@ -482,6 +483,11 @@ export class RecruiterInterviewsComponent implements OnInit {
     const item = this.selectedInterview();
     if (!item) return;
 
+    if (this.isContractSigned(item)) {
+      this.decisionError.set('Cannot change interview decision after the contract has been signed by the candidate.');
+      return;
+    }
+
     if (outcome === 'Passed' && this.hasPendingPanelFeedback()) {
       this.decisionError.set(
         `Cannot pass interview until all interview panelist feedback is of state feedback given or declined/opt out (${this.pendingPanelistsCount()} pending).`
@@ -679,7 +685,7 @@ export class RecruiterInterviewsComponent implements OnInit {
       return {
         label: 'Drafting',
         css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] font-bold whitespace-nowrap',
-        icon: '📝'
+        icon: 'icon:edit-note'
       };
     }
     if (offerStatus === 'Declined') {
@@ -725,13 +731,13 @@ export class RecruiterInterviewsComponent implements OnInit {
       return {
         label: 'Today',
         css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold whitespace-nowrap',
-        icon: '📅'
+        icon: 'icon:calendar'
       };
     }
     return {
       label: 'Upcoming',
       css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] whitespace-nowrap',
-      icon: '🕒'
+      icon: 'icon:clock-time'
     };
   }
 
@@ -752,6 +758,11 @@ export class RecruiterInterviewsComponent implements OnInit {
   }
 
   // --- Contract Offer Actions ---
+  isContractSigned(item?: ScheduledInterviewItem | null): boolean {
+    if (!item) return false;
+    return item.offer?.status === 'Accepted' || item.status === 'Contract Signed';
+  }
+
   canOfferContract(item?: ScheduledInterviewItem | null): boolean {
     if (!item) return false;
     if (item.offer) return true;

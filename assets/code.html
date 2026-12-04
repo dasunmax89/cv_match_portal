@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVMatch — Mint &amp; Teal SVG Icon System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F6FBFB;
+      color: #244653;
+      padding: 36px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1008px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #D5EDED;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4B8D96;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #244653;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #4D6D79;
+      margin-top: 4px;
+    }
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #D5EDED;
+      border-radius: 999px;
+      padding: 4px 10px 4px 5px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #244653;
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(36, 70, 83, 0.14);
+    }
+    .section {
+      margin-bottom: 36px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #244653;
+    }
+    .section-meta {
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #4D6D79;
+    }
+    .grid-a {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-b {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #D5EDED;
+      border-radius: 14px;
+      padding: 16px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: #71C9CE;
+      transform: translateY(-1px);
+    }
+    .icon-stage-a {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #F6FBFB;
+      border: 1px solid #E3FDFD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-stage-b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .icon-name {
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      color: #244653;
+      text-align: center;
+      word-break: break-word;
+    }
+    .copy-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #244653;
+      background: #E3FDFD;
+      border: 1px solid #D5EDED;
+      border-radius: 7px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .copy-btn:hover {
+      background: #CBF1F5;
+      border-color: #71C9CE;
+    }
+    .copy-btn.copied {
+      background: #244653;
+      color: #FFFFFF;
+      border-color: #244653;
+    }
+    @media (max-width: 820px) {
+      .grid-a { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="eyebrow">CVMatch Design System</div>
+        <h1>Mint &amp; Teal SVG Icon System</h1>
+        <p class="subtitle">Clean geometric outline &amp; duotone vector icons — zero gradients, zero shadows, explicit viewBox.</p>
+      </div>
+      <div class="swatches">
+        <span class="swatch"><span class="swatch-dot" style="background:#244653"></span>#244653</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#71C9CE"></span>#71C9CE</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#A6E3E9"></span>#A6E3E9</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#CBF1F5"></span>#CBF1F5</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#E3FDFD"></span>#E3FDFD</span>
+        <span class="swatch"><span class="swatch-dot" style="background:#D97706"></span>#D97706</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Set A — Inline UI Icons (25)</h2>
+        <span class="section-meta">viewBox="0 0 24 24" · stroke-width="2"</span>
+      </div>
+      <div class="grid-a" id="grid-a"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Set B — Dashboard KPI Badge Icons (12)</h2>
+        <span class="section-meta">viewBox="0 0 100 100" · stroke-width="6"</span>
+      </div>
+      <div class="grid-b" id="grid-b"></div>
+    </section>
+  </div>
+
+  <script>
+    const setA = [
+      {
+        name: 'lock',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="#CBF1F5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg>`
+      },
+      {
+        name: 'calendar',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4H3V6z" fill="#CBF1F5" stroke="none"/><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'edit-note',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6" fill="#CBF1F5"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="#A6E3E9"/></svg>`
+      },
+      {
+        name: 'users-panel',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="3.5" fill="#CBF1F5"/><path d="M3 20v-1a5 5 0 0 1 12 0v1" fill="#CBF1F5"/><path d="M16 4.5a3 3 0 0 1 0 5.5" stroke="#71C9CE"/><path d="M17.5 14a4.5 4.5 0 0 1 3.5 4.4V20" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'message-feedback',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="#CBF1F5"/><path d="M8.5 10h7M8.5 14h4.5"/></svg>`
+      },
+      {
+        name: 'passport-id',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2" fill="#CBF1F5"/><circle cx="12" cy="10" r="3" fill="#A6E3E9"/><path d="M8.5 16.5h7M10 19h4"/></svg>`
+      },
+      {
+        name: 'certificate-scroll',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#CBF1F5"/><path d="M8 8h7M8 12h4"/><path d="M13.5 17.5L13 21l2-1 2 1-.5-3.5"/><circle cx="15" cy="15" r="2.5" fill="#A6E3E9"/></svg>`
+      },
+      {
+        name: 'celebrate-sparkles',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-11 7 7-11 4z" fill="#A6E3E9"/><path d="M14.5 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z" fill="#CBF1F5" stroke="#71C9CE"/><path d="M19 12l2 1M18 16l2 2M9 5l1 2" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'warning-triangle',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="#FFFBEB"/><path d="M12 9v4M12 17h.01"/></svg>`
+      },
+      {
+        name: 'document-cv',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#CBF1F5"/><path d="M14 2v6h6"/><circle cx="9.5" cy="11.5" r="1.5" fill="#A6E3E9"/><path d="M13 11.5h3M8 16.5h8"/></svg>`
+      },
+      {
+        name: 'building-company',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16H4z" fill="#CBF1F5"/><path d="M15 10h3a2 2 0 0 1 2 2v9h-5V10z" fill="#A6E3E9"/><path d="M2 21h20"/><path d="M8 7h3M8 11h3M8 15h3" stroke="#244653"/></svg>`
+      },
+      {
+        name: 'star-rating',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#A6E3E9"/></svg>`
+      },
+      {
+        name: 'briefcase',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" fill="#CBF1F5"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/><path d="M12 12v2" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'signature-pen',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" fill="#CBF1F5"/><path d="M11 21h9" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'save-disk',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="#CBF1F5"/><rect x="7" y="13" width="10" height="8" fill="#A6E3E9"/><path d="M7 3v5h8V3"/></svg>`
+      },
+      {
+        name: 'map-pin',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" fill="#CBF1F5"/><circle cx="12" cy="10" r="3" fill="#A6E3E9"/></svg>`
+      },
+      {
+        name: 'lightbulb-tip',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5h6z" fill="#CBF1F5"/><path d="M9 18h6M10 21h4"/><path d="M12 8v3" stroke="#71C9CE"/></svg>`
+      },
+      {
+        name: 'currency-salary',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#CBF1F5"/><path d="M12 6v12M14.5 9.5a2.5 2.5 0 0 0-2.5-2h-1a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-1.5a2.5 2.5 0 0 1-2.5-2"/></svg>`
+      },
+      {
+        name: 'hourglass-pending',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V3z" fill="#CBF1F5"/><path d="M7 21h10v-4a5 5 0 0 0-5-5 5 5 0 0 0-5 5v4z" fill="#A6E3E9"/><path d="M5 3h14M5 21h14"/></svg>`
+      },
+      {
+        name: 'clock-time',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#CBF1F5"/><path d="M12 7v5l3 2"/></svg>`
+      },
+      {
+        name: 'settings-cog',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="#CBF1F5"/><circle cx="12" cy="12" r="3" fill="#A6E3E9"/></svg>`
+      },
+      {
+        name: 'rocket-send',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" fill="#A6E3E9"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" fill="#CBF1F5"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>`
+      },
+      {
+        name: 'target-goal',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#CBF1F5"/><circle cx="12" cy="12" r="5" fill="#A6E3E9" stroke="#71C9CE"/><circle cx="12" cy="12" r="1.5" fill="#244653" stroke="none"/></svg>`
+      },
+      {
+        name: 'calculator-consensus',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" fill="#CBF1F5"/><rect x="8" y="6" width="8" height="3" rx="0.5" fill="#A6E3E9"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>`
+      },
+      {
+        name: 'clipboard-invoice',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" fill="#CBF1F5"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1H9z" fill="#A6E3E9"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>`
+      }
+    ];
+
+    const setB = [
+      {
+        name: 'total-applications',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><path d="M36 22h26a6 6 0 0 1 6 6v36" stroke="#71C9CE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="30" width="34" height="46" rx="6" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 44h14M38 55h14M38 66h9" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'under-review',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><path d="M54 74H32a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v12" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 38h14M36 50h10" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="60" r="11" stroke="#244653" stroke-width="6"/><path d="M70 68l8 8" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'shortlisted',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><path d="M50 24l7.6 15.4 17 2.5-12.3 12 2.9 16.9L50 62.8l-15.2 8 2.9-16.9-12.3-12 17-2.5L50 24z" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="7" stroke="#71C9CE" stroke-width="6"/></svg>`
+      },
+      {
+        name: 'interviews',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><rect x="24" y="28" width="52" height="46" rx="8" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 42h52" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/><path d="M38 22v10M62 22v10M41 58l6 6 12-12" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'contract-offers',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><path d="M54 74H32a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v14" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 38h16M36 50h10" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="60" r="10" stroke="#71C9CE" stroke-width="6"/><path d="M57 69l-2 10 7-4 7 4-2-10" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'total-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><circle cx="44" cy="36" r="10" stroke="#244653" stroke-width="6"/><path d="M26 72v-4a16 16 0 0 1 32 0v4" stroke="#244653" stroke-width="6" stroke-linecap="round"/><path d="M64 31a8 8 0 0 1 0 15M66 56a13 13 0 0 1 10 12.5V72" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'today-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><circle cx="50" cy="50" r="24" stroke="#244653" stroke-width="6"/><path d="M50 36v14l10 6" stroke="#71C9CE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'feedback-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><path d="M74 48a22 22 0 0 1-32.5 19.3L26 72l4.7-15.5A22 22 0 1 1 74 48z" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 44h20M40 55h12" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: 'passed-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><circle cx="50" cy="50" r="24" stroke="#71C9CE" stroke-width="6"/><path d="M38 51l8 8 16-17" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'drafting-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><path d="M50 28H32a6 6 0 0 0-6 6v36a6 6 0 0 0 6 6h36a6 6 0 0 0 6-6V52" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 25l7 7-24 24-10 3 3-10 24-24z" stroke="#71C9CE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'extended-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><path d="M74 26L46 54" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/><path d="M74 26L56 76l-10-22-22-10 50-18z" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        name: 'signed-rec',
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><path d="M65 26l9 9-30 30-12 3 3-12 30-30z" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 74h48" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    function renderGrid(containerId, items, stageClass) {
+      const el = document.getElementById(containerId);
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const stage = document.createElement('div');
+        stage.className = stageClass;
+        stage.innerHTML = item.svg;
+
+        const name = document.createElement('div');
+        name.className = 'icon-name';
+        name.textContent = item.name;
+
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.type = 'button';
+        btn.textContent = 'Copy SVG';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(item.svg);
+            btn.textContent = 'Copied';
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = 'Copy SVG';
+              btn.classList.remove('copied');
+            }, 1400);
+          } catch {
+            btn.textContent = 'Ready';
+          }
+        });
+
+        card.appendChild(stage);
+        card.appendChild(name);
+        card.appendChild(btn);
+        el.appendChild(card);
+      });
+    }
+
+    renderGrid('grid-a', setA, 'icon-stage-a');
+    renderGrid('grid-b', setB, 'icon-stage-b');
+  </script>
+</body>
+</html>

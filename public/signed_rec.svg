@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <rect width="100" height="100" rx="24" fill="#E5F5F2" />
-  <g fill="none" stroke="#10B981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Document with signature check -->
-    <rect x="25" y="20" width="50" height="60" rx="6" />
-    <line x1="35" y1="35" x2="65" y2="35" />
-    <line x1="35" y1="50" x2="50" y2="50" />
-    <path d="M 50 65 L 60 75 L 85 45" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#CBF1F5"/><path d="M65 26l9 9-30 30-12 3 3-12 30-30z" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 74h48" stroke="#71C9CE" stroke-width="6" stroke-linecap="round"/></svg>

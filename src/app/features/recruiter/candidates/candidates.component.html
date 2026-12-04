@@ -29,7 +29,7 @@
         <button (click)="openUpgradePayment()"
           class="inline-flex items-center justify-center px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold rounded-xl text-sm transition-colors shadow-2xs cursor-pointer"
           title="Trial expired. Upgrade via Payrexx to post new jobs.">
-          <span>🔒 Post Job (Locked)</span>
+          <span class="inline-flex items-center gap-1.5"><app-icon name="lock" className="w-4 h-4" /> Post Job (Locked)</span>
         </button>
       } @else {
         <a routerLink="/recruiter/create"
@@ -82,8 +82,8 @@
       </button>
       <button (click)="activeFilter.set('interview')"
         [ngClass]="activeFilter() === 'interview' ? 'bg-[#244653] text-[#CBF1F5] font-bold shadow-xs' : 'text-[#4E6770] hover:text-[#172B32]'"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0">
-        📅 Interview Scheduled
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 inline-flex items-center gap-1.5">
+        <app-icon name="calendar" className="w-3.5 h-3.5" /> Interview Scheduled
       </button>
       <button (click)="activeFilter.set('multiple')"
         [ngClass]="activeFilter() === 'multiple' ? 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold shadow-xs' : 'text-[#4E6770] hover:text-[#172B32]'"
@@ -259,7 +259,7 @@
               @if (app.interview?.scheduled_at) {
                 <div class="p-2.5 rounded-lg bg-[#CBF1F5] border border-[#71C9CE] text-xs text-[#244653] flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5">
-                    <span>📅</span>
+                    <app-icon name="calendar" className="w-3.5 h-3.5" />
                     <span class="font-bold">{{ formatDate(app.interview?.scheduled_at) }}</span>
                     @if (app.interview?.location) {
                       <span class="text-[#244653]/80 truncate max-w-[150px]" [title]="app.interview?.location">• {{ app.interview?.location }}</span>
@@ -275,7 +275,7 @@
                   <button (click)="openUpgradePayment(); $event.stopPropagation()"
                     class="text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200 flex items-center gap-1 cursor-pointer transition-colors"
                     title="Trial expired. Upgrade via Payrexx to download resume.">
-                    <span>🔒 Resume Locked</span>
+                    <span class="inline-flex items-center gap-1"><app-icon name="lock" className="w-3.5 h-3.5" /> Resume Locked</span>
                   </button>
                 } @else if (app.resumeUrl) {
                   <a [href]="app.resumeUrl" target="_blank" (click)="$event.stopPropagation()"

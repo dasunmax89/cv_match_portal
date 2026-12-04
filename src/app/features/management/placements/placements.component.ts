@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import {
   PlacementOverviewItem,
@@ -12,7 +13,7 @@ import {
 @Component({
   selector: 'app-management-placements',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AppIconComponent],
   templateUrl: './placements.component.html'
 })
 export class ManagementPlacementsComponent implements OnInit {
@@ -202,7 +203,7 @@ export class ManagementPlacementsComponent implements OnInit {
       case 'accepted':
         return { label: '✓ Contract Signed', css: 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] font-bold' };
       case 'offered':
-        return { label: '⏳ Offer Pending', css: 'bg-amber-50 text-amber-800 border-amber-300 font-bold' };
+        return { label: 'Offer Pending', css: 'bg-amber-50 text-amber-800 border-amber-300 font-bold' };
       case 'declined':
         return { label: '✕ Declined', css: 'bg-rose-50 text-rose-800 border-rose-300 font-bold' };
       default:
@@ -215,9 +216,9 @@ export class ManagementPlacementsComponent implements OnInit {
       case 'paid':
         return { label: '✓ Commission Paid', css: 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] font-bold' };
       case 'invoiced':
-        return { label: '📋 Invoiced (Net 30)', css: 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] font-bold' };
+        return { label: 'Invoiced (Net 30)', css: 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] font-bold' };
       default:
-        return { label: '⏳ Pending Invoice', css: 'bg-amber-50 text-amber-800 border-amber-300 font-semibold' };
+        return { label: 'Pending Invoice', css: 'bg-amber-50 text-amber-800 border-amber-300 font-semibold' };
     }
   }
 }

@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { JobResponse } from '../../../core/models/candidate.models';
 
 @Component({
   selector: 'app-job-board',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, AppIconComponent],
   templateUrl: './job-board.component.html'
 })
 export class JobBoardComponent implements OnInit {

@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import {
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-candidate-applied-jobs',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, AppIconComponent],
   templateUrl: './applied-jobs.component.html'
 })
 export class CandidateAppliedJobsComponent implements OnInit {
@@ -398,7 +399,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
     this.apiService.candidateSignOffer(app.id, payload).subscribe({
       next: (response) => {
         this.isOfferSubmitting.set(false);
-        this.offerActionSuccess.set('🎉 Congratulations! You have successfully signed and accepted the contract offer!');
+        this.offerActionSuccess.set('Congratulations! You have successfully signed and accepted the contract offer!');
 
         const rawOffer = (response && response.offer) ? response.offer : response;
         const newStatus = (response && response.status) ? response.status : 'Offer Accepted';
@@ -560,8 +561,8 @@ export class CandidateAppliedJobsComponent implements OnInit {
 
   getStatusLabel(app: CandidateApplication): string {
     if (this.isContractSigned(app)) return 'Contract Signed ✓';
-    if (app.offer?.status === 'Offered' || app.status === 'Offered' || app.status === 'Offer Extended') return '🎉 Contract Offered!';
-    if (app.offer?.status === 'Draft' || app.status === 'Offer Drafting') return 'Offer In Preparation 📝';
+    if (app.offer?.status === 'Offered' || app.status === 'Offered' || app.status === 'Offer Extended') return 'Contract Offered!';
+    if (app.offer?.status === 'Draft' || app.status === 'Offer Drafting') return 'Offer In Preparation';
     if (app.offer?.status === 'Declined') return 'Offer Declined';
     if (app.status === 'Interview Passed' || app.interview?.outcome === 'Passed') return 'Interview Passed ✓';
     if (app.status === 'Rejected' && app.interview?.outcome === 'Failed') return 'Interview Concluded';

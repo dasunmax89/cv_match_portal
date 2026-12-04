@@ -18,7 +18,7 @@
             @if (existingOffer) {
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border"
                 [ngClass]="existingOffer.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (existingOffer.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9]' : (existingOffer.status === 'Declined' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-[#FEF9C3] text-[#854D0E] border-[#FEF08A]'))">
-                {{ existingOffer.status === 'Accepted' ? '✓ Accepted & Signed' : (existingOffer.status === 'Draft' ? '📝 Saved Draft' : (existingOffer.status === 'Declined' ? '✕ Offer Declined' : 'Pending Signature')) }}
+                {{ existingOffer.status === 'Accepted' ? '✓ Accepted & Signed' : (existingOffer.status === 'Draft' ? 'Saved Draft' : (existingOffer.status === 'Declined' ? '✕ Offer Declined' : 'Pending Signature')) }}
               </span>
             } @else {
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8FBFA] text-[#4E6770] border border-[#D5EDED]">
@@ -48,13 +48,13 @@
         <button (click)="activeTab.set('terms')" type="button"
           class="px-4 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
           [ngClass]="activeTab() === 'terms' ? 'bg-[#244653] text-[#CBF1F5] shadow-xs' : 'text-[#4E6770] hover:text-[#172B32]'">
-          <span>⚙️</span>
+          <app-icon name="settings-cog" className="w-3.5 h-3.5" />
           <span>Offer Terms & Compensation</span>
         </button>
         <button (click)="activeTab.set('preview')" type="button"
           class="px-4 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
           [ngClass]="activeTab() === 'preview' ? 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] shadow-xs' : 'text-[#4E6770] hover:text-[#172B32]'">
-          <span>📄</span>
+          <app-icon name="document-cv" className="w-3.5 h-3.5" />
           <span>Formal Contract Document Preview</span>
         </button>
       </div>
@@ -104,7 +104,7 @@
       @if (isTrialExpired) {
       <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <span class="text-xl">🔒</span>
+          <app-icon name="lock" className="w-5 h-5" />
           <div>
             <h4 class="text-xs font-bold uppercase tracking-wider">Contract Drafting Locked (Trial Expired)</h4>
             <p class="text-xs text-amber-700 mt-0.5">Your trial period has expired. Upgrading to a paid subscription is required to draft, dispatch, or generate formal contract agreements.</p>
@@ -156,7 +156,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#71C9CE]/40">
             <div class="p-3 bg-white rounded-xl border border-[#71C9CE] flex items-center justify-between text-xs">
               <div class="flex items-center gap-2 truncate">
-                <span>🛂</span>
+                <app-icon name="passport-id" className="w-4 h-4" />
                 <span class="font-bold text-[#172B32] shrink-0">Passport:</span>
                 <span class="text-[#4E6770] truncate">{{ existingOffer?.passport_filename || (existingOffer?.passport_url ? 'Passport Document' : 'Not Uploaded') }}</span>
               </div>
@@ -170,7 +170,7 @@
 
             <div class="p-3 bg-white rounded-xl border border-[#71C9CE] flex items-center justify-between text-xs">
               <div class="flex items-center gap-2 truncate">
-                <span>📜</span>
+                <app-icon name="certificate-scroll" className="w-4 h-4" />
                 <span class="font-bold text-[#172B32] shrink-0">TIN:</span>
                 <span class="text-[#4E6770] truncate">{{ existingOffer?.tin_certificate_filename || (existingOffer?.tin_certificate_url ? 'TIN Certificate' : 'Not Uploaded') }}</span>
               </div>
@@ -290,7 +290,7 @@
         <div class="space-y-2 p-4 bg-[#E3FDFD]/50 border border-[#A6E3E9] rounded-2xl">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-black text-[#172B32] flex items-center gap-1.5">
-              <span>🏢</span>
+              <app-icon name="building-company" className="w-4 h-4" />
               <span>Hiring Company / Client Representative CC Email</span>
             </label>
             <span class="text-[10px] font-bold text-[#244653] bg-[#CBF1F5] px-2 py-0.5 rounded-md border border-[#71C9CE]">
@@ -386,8 +386,8 @@
                 <span class="font-bold text-[#172B32]">{{ companyName || 'Client Organization' }}</span>
                 <span class="text-[#4E6770] block text-[11px]">(Represented by Authorized Recruiter)</span>
                 @if (offerCompanyCc()) {
-                  <span class="text-[#244653] font-semibold block text-[11px] mt-0.5">
-                    🏢 Company In Channel: {{ offerCompanyCc() }}
+                  <span class="text-[#244653] font-semibold flex items-center gap-1 text-[11px] mt-0.5">
+                    <app-icon name="building-company" className="w-3.5 h-3.5" /> Company In Channel: {{ offerCompanyCc() }}
                   </span>
                 }
               </div>
@@ -531,7 +531,7 @@
           @if (isSubmitting() && submittingMode() === 'draft') {
           <span class="w-3.5 h-3.5 border-2 border-[#244653] border-t-transparent rounded-full animate-spin"></span>
           } @else {
-          <span>💾</span>
+          <app-icon name="save-disk" className="w-3.5 h-3.5" />
           }
           <span>Save Offer as Draft</span>
         </button>
@@ -543,7 +543,7 @@
           @if (isSubmitting() && submittingMode() === 'dispatch') {
           <span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           } @else {
-          <span>🚀</span>
+          <app-icon name="rocket-send" className="w-3.5 h-3.5" />
           }
           <span>{{ isContractSigned() ? '✓ Contract Signed' : (existingOffer?.status === 'Offered' ? 'Re-dispatch Official Offer' : 'Dispatch Official Contract Offer') }}</span>
         </button>

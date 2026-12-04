@@ -131,8 +131,8 @@
   <!-- Empty State -->
   @else if (filteredPlacements().length === 0) {
   <div class="bg-white rounded-2xl border border-[#D5EDED] p-12 text-center max-w-lg mx-auto">
-    <div class="w-16 h-16 bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
-      💼
+    <div class="w-16 h-16 bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <app-icon name="briefcase" className="w-8 h-8" />
     </div>
     <h3 class="text-base font-bold text-[#172B32] mb-1">No Placements Found</h3>
     <p class="text-xs text-[#4E6770] leading-relaxed">
@@ -208,7 +208,7 @@
                 }
                 @if (item.companyCcEmail || item.company_cc_email) {
                 <p class="text-[11px] text-[#244653] flex items-center gap-1 font-semibold">
-                  <span>🏢 CC:</span>
+                  <span class="inline-flex items-center gap-1"><app-icon name="building-company" className="w-3.5 h-3.5" /> CC:</span>
                   <span class="truncate max-w-[180px]" [title]="item.companyCcEmail || item.company_cc_email">{{ item.companyCcEmail || item.company_cc_email }}</span>
                 </p>
                 } @else {
@@ -295,8 +295,8 @@
     <!-- Header -->
     <div class="p-6 border-b border-[#D5EDED] bg-[#E3FDFD] flex items-center justify-between shrink-0">
       <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-[#244653] text-[#71C9CE] font-bold text-sm flex items-center justify-center shadow-xs">
-          💰
+        <div class="w-10 h-10 rounded-xl bg-[#244653] text-[#71C9CE] flex items-center justify-center shadow-xs">
+          <app-icon name="currency-salary" className="w-5 h-5" />
         </div>
         <div>
           <h3 class="text-base font-bold text-[#172B32]">Manage Commission Invoice</h3>

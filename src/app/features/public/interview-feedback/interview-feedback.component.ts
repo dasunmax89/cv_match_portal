@@ -2,13 +2,14 @@ import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { InviteeFeedbackInfoResponse, SubmitInviteeFeedbackPayload } from '../../../core/models/candidate.models';
 
 @Component({
   selector: 'app-invitee-feedback',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AppIconComponent],
   templateUrl: './interview-feedback.component.html'
 })
 export class InviteeFeedbackComponent implements OnInit {

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -26,7 +27,7 @@ export interface SentTeamInvite {
 @Component({
   selector: 'app-company-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AppIconComponent],
   templateUrl: './company-profile.component.html'
 })
 export class CompanyProfileComponent implements OnInit {
@@ -440,6 +441,8 @@ export class CompanyProfileComponent implements OnInit {
       next: (res) => {
         const updatedUser = {
           ...currentUser,
+          companyId: res?.id || currentUser.companyId || currentUser.company_id,
+          company_id: res?.id || currentUser.company_id || currentUser.companyId,
           fullName: this.fullName,
           workEmail: this.workEmail,
           phone: this.phone,

@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CandidateDirectoryItem, CandidateAppliedJobSummary } from '../../../core/models/candidate.models';
@@ -9,7 +10,7 @@ import { CandidateDirectoryItem, CandidateAppliedJobSummary } from '../../../cor
 @Component({
   selector: 'app-recruiter-candidates',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, AppIconComponent],
   templateUrl: './candidates.component.html'
 })
 export class RecruiterCandidatesComponent implements OnInit {

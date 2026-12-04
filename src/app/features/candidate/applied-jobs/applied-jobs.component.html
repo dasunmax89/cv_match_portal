@@ -228,7 +228,7 @@
         @if (app.offer?.status === 'Draft' || app.status === 'Offer Drafting') {
         <div class="p-4 rounded-2xl bg-[#E3FDFD]/50 border border-[#A6E3E9] text-[#244653] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in shadow-2xs">
           <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-base shadow-2xs font-bold shrink-0">📝</span>
+            <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center shadow-2xs shrink-0"><app-icon name="edit-note" className="w-5 h-5" /></span>
             <div>
               <h4 class="text-xs font-black uppercase tracking-wider text-[#244653]">Offer in Preparation</h4>
               <p class="text-xs text-[#4E6770]">The hiring team is drafting your employment contract terms. You will receive an official notification and email once it is ready for your review and e-signature.</p>
@@ -267,7 +267,7 @@
         } @else if (isOfferPendingSignature(app)) {
         <div class="p-4 rounded-2xl bg-gradient-to-r from-[#244653] to-[#1A343E] border border-[#71C9CE] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
           <div class="flex items-start sm:items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-base font-bold shrink-0 shadow-2xs">✍️</span>
+            <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center shrink-0 shadow-2xs"><app-icon name="signature-pen" className="w-5 h-5" /></span>
             <div class="space-y-0.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <h4 class="text-xs font-black uppercase tracking-wider text-[#CBF1F5]">Employment Contract Offered — Ready to Sign</h4>
@@ -322,7 +322,7 @@
         <div class="p-4 rounded-xl bg-[#E3FDFD]/60 border border-[#A6E3E9] shadow-2xs space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="p-1.5 bg-[#244653] text-[#CBF1F5] rounded-lg text-xs leading-none">📅</span>
+              <span class="p-1.5 bg-[#244653] text-[#CBF1F5] rounded-lg inline-flex items-center justify-center"><app-icon name="calendar" className="w-3.5 h-3.5" /></span>
               <span class="text-xs font-bold uppercase tracking-wider text-[#244653]">Interview Scheduled & Confirmed</span>
             </div>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#244653] text-[#CBF1F5] uppercase tracking-wider">
@@ -503,7 +503,7 @@
               <div class="p-5 rounded-2xl bg-gradient-to-r from-[#244653] to-[#1A343E] border border-[#71C9CE] text-white space-y-4 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
                   <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-sm font-bold shrink-0">✍️</span>
+                    <span class="w-8 h-8 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center shrink-0"><app-icon name="signature-pen" className="w-4 h-4" /></span>
                     <div>
                       <h3 class="text-xs font-black uppercase tracking-wider text-[#CBF1F5]">Employment Contract Offered</h3>
                       <p class="text-[11px] text-[#E3FDFD]/80">Review your official offer terms and complete your digital e-signature.</p>
@@ -809,7 +809,7 @@
                 <div class="p-3.5 bg-white rounded-xl border border-[#71C9CE] flex flex-col justify-between gap-2.5 text-xs shadow-2xs">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-base shrink-0">🛂</span>
+                      <app-icon name="passport-id" className="w-4 h-4 shrink-0" />
                       <span class="font-bold text-[#172B32] shrink-0">Passport:</span>
                       <span class="text-[#4E6770] truncate font-medium" [title]="passportFileName() || offerApp.offer?.passport_filename || ''">
                         {{ passportFileName() || offerApp.offer?.passport_filename || ((passportFileUrl() || offerApp.offer?.passport_url) ? 'Passport Document' : 'Not Uploaded') }}
@@ -867,7 +867,7 @@
                 <div class="p-3.5 bg-white rounded-xl border border-[#71C9CE] flex flex-col justify-between gap-2.5 text-xs shadow-2xs">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-base shrink-0">📜</span>
+                      <app-icon name="certificate-scroll" className="w-4 h-4 shrink-0" />
                       <span class="font-bold text-[#172B32] shrink-0">TIN:</span>
                       <span class="text-[#4E6770] truncate font-medium" [title]="tinFileName() || offerApp.offer?.tin_certificate_filename || ''">
                         {{ tinFileName() || offerApp.offer?.tin_certificate_filename || ((tinFileUrl() || offerApp.offer?.tin_certificate_url) ? 'TIN Certificate' : 'Not Uploaded') }}
@@ -959,7 +959,7 @@
                 @if (passportFileUrl()) {
                   <div class="p-2.5 rounded-lg bg-[#E3FDFD]/50 border border-[#A6E3E9] flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 truncate">
-                      <span class="text-base">🛂</span>
+                      <app-icon name="passport-id" className="w-4 h-4" />
                       <span class="font-medium text-[#244653] truncate" [title]="passportFileName()">{{ passportFileName() || 'Passport Document' }}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -1017,7 +1017,7 @@
                 @if (tinFileUrl()) {
                   <div class="p-2.5 rounded-lg bg-[#E3FDFD]/50 border border-[#A6E3E9] flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 truncate">
-                      <span class="text-base">📜</span>
+                      <app-icon name="certificate-scroll" className="w-4 h-4" />
                       <span class="font-medium text-[#244653] truncate" [title]="tinFileName()">{{ tinFileName() || 'TIN Certificate' }}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">

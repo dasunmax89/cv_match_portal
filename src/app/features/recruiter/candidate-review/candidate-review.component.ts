@@ -7,11 +7,12 @@ import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CandidateMatch, ContractItem, JobResponse } from '../../../core/models/candidate.models';
 import { OfferDraftModalComponent } from '../offer-draft-modal/offer-draft-modal.component';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 
 @Component({
   selector: 'app-candidate-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, OfferDraftModalComponent],
+  imports: [CommonModule, FormsModule, RouterLink, OfferDraftModalComponent, AppIconComponent],
   templateUrl: './candidate-review.component.html',
   styleUrls: ['./candidate-review.component.css']
 })

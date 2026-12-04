@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, signal, computed, inject, OnCha
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { 
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'app-offer-draft-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AppIconComponent],
   templateUrl: './offer-draft-modal.component.html'
 })
 export class OfferDraftModalComponent implements OnChanges {
@@ -267,7 +268,7 @@ export class OfferDraftModalComponent implements OnChanges {
         this.isSubmitting.set(false);
         this.submittingMode.set(null);
         const ccInfo = cc ? ` (with CC to ${cc})` : '';
-        this.successMessage.set(`🎉 Contract offer dispatched to ${this.candidateName}! Candidate notified for digital signature${ccInfo}.`);
+        this.successMessage.set(`Contract offer dispatched to ${this.candidateName}! Candidate notified for digital signature${ccInfo}.`);
         this.saved.emit({ match: updatedMatch, isDraft: false });
 
         setTimeout(() => {

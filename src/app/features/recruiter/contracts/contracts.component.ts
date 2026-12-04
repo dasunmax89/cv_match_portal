@@ -2,6 +2,7 @@ import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ContractItem, POPULAR_CURRENCIES } from '../../../core/models/candidate.models';
@@ -9,7 +10,7 @@ import { ContractItem, POPULAR_CURRENCIES } from '../../../core/models/candidate
 @Component({
   selector: 'app-recruiter-contracts',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AppIconComponent],
   templateUrl: './contracts.component.html'
 })
 export class RecruiterContractsComponent implements OnInit {

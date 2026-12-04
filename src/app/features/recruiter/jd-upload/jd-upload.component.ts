@@ -11,11 +11,12 @@ import {
   PreliminaryJobOrder 
 } from '../../../core/models/candidate.models';
 import { AutoGrowDirective } from '../../../shared/directives/auto-grow.directive';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 
 @Component({
   selector: 'app-jd-upload',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, AutoGrowDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AutoGrowDirective, AppIconComponent],
   templateUrl: './jd-upload.component.html'
 })
 export class JdUploadComponent {

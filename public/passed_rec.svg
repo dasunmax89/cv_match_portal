@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <rect width="100" height="100" rx="24" fill="#E6FFED" />
-  <g fill="none" stroke="#25A344" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="28,52 44,68 72,36" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none"><rect width="100" height="100" rx="24" fill="#E3FDFD"/><circle cx="50" cy="50" r="24" stroke="#71C9CE" stroke-width="6"/><path d="M38 51l8 8 16-17" stroke="#244653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>

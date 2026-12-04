@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { ApiService } from '../../../core/services/api.service';
 import { JobResponse } from '../../../core/models/candidate.models';
 
@@ -22,7 +23,7 @@ export interface DisplayJob {
 @Component({
   selector: 'app-public-latest-jobs',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, AppIconComponent],
   templateUrl: './latest-jobs.component.html'
 })
 export class PublicLatestJobsComponent implements OnInit {

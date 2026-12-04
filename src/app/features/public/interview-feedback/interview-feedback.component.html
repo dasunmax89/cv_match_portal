@@ -10,8 +10,8 @@
           <span class="text-[11px] text-[#4E6770] font-medium block">Interviewer Evaluation Panel</span>
         </div>
       </div>
-      <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9]">
-        🔒 Panelist Portal
+      <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] inline-flex items-center gap-1.5">
+        <app-icon name="lock" className="w-3.5 h-3.5" /> Panelist Portal
       </span>
     </div>
   </header>
@@ -74,7 +74,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div class="p-3 bg-[#E3FDFD]/50 border border-[#A6E3E9] rounded-xl">
               <span class="text-[10px] font-bold text-[#4E6770] uppercase block">Overall</span>
-              <span class="text-lg font-black text-[#244653]">⭐ {{ rating() }}/5</span>
+              <span class="text-lg font-black text-[#244653] inline-flex items-center justify-center gap-1"><app-icon name="star-rating" className="w-4 h-4" /> {{ rating() }}/5</span>
             </div>
             <div class="p-3 bg-[#F8FBFA] border border-[#D5EDED] rounded-xl">
               <span class="text-[10px] font-bold text-[#4E6770] uppercase block">Technical</span>
@@ -94,7 +94,7 @@
         @if (internalNotes()) {
         <div class="space-y-1">
           <span class="text-[11px] font-bold text-[#172B32] flex items-center gap-1.5">
-            <span>🔒 Confidential Hiring Team Notes</span>
+            <span class="inline-flex items-center gap-1.5"><app-icon name="lock" className="w-3.5 h-3.5" /> Confidential Hiring Team Notes</span>
           </span>
           <p class="text-xs text-[#4E6770] bg-[#F8FBFA] p-3 rounded-xl border border-[#D5EDED] whitespace-pre-wrap leading-relaxed">
             {{ internalNotes() }}
@@ -105,7 +105,7 @@
         @if (candidateFeedback()) {
         <div class="space-y-1">
           <span class="text-[11px] font-bold text-[#172B32] flex items-center gap-1.5">
-            <span>💬 Constructive Candidate Feedback</span>
+            <span class="inline-flex items-center gap-1.5"><app-icon name="message-feedback" className="w-3.5 h-3.5" /> Constructive Candidate Feedback</span>
           </span>
           <p class="text-xs text-[#4E6770] bg-[#F8FBFA] p-3 rounded-xl border border-[#D5EDED] whitespace-pre-wrap leading-relaxed">
             {{ candidateFeedback() }}
@@ -151,7 +151,7 @@
           <p class="text-xs text-[#244653] font-semibold">{{ feedbackInfo()?.job_title }} • {{ feedbackInfo()?.company_name || 'Magic Match' }}</p>
         </div>
         <div class="text-xs text-[#4E6770] font-medium sm:text-right">
-          <span>📅 {{ formatDisplayDate(feedbackInfo()?.scheduled_at) }}</span>
+          <span class="inline-flex items-center gap-1.5"><app-icon name="calendar" className="w-3.5 h-3.5" /> {{ formatDisplayDate(feedbackInfo()?.scheduled_at) }}</span>
           <span class="block text-[11px] text-[#244653] font-mono mt-0.5">{{ feedbackInfo()?.invitee_email }}</span>
         </div>
       </div>
@@ -159,8 +159,8 @@
       <!-- Authentication Form Card -->
       <div class="p-6 sm:p-8 space-y-6">
         <div class="text-center max-w-md mx-auto space-y-2">
-          <div class="w-12 h-12 rounded-2xl bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] flex items-center justify-center mx-auto text-xl shadow-2xs">
-            🔒
+          <div class="w-12 h-12 rounded-2xl bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] flex items-center justify-center mx-auto shadow-2xs">
+            <app-icon name="lock" className="w-6 h-6" />
           </div>
           <h3 class="text-base font-extrabold text-[#172B32]">Enter Secret Authentication Code</h3>
           <p class="text-xs text-[#4E6770] leading-relaxed">
@@ -298,7 +298,7 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-[#172B32] flex items-center justify-between">
             <span class="flex items-center gap-1.5">
-              <span>🔒 Confidential Hiring Team Notes (Internal Only)</span>
+              <span class="inline-flex items-center gap-1.5"><app-icon name="lock" className="w-3.5 h-3.5" /> Confidential Hiring Team Notes (Internal Only)</span>
             </span>
             <span class="text-[10px] text-[#4E6770] font-semibold bg-[#F8FBFA] px-2 py-0.5 rounded border border-[#D5EDED]">Never shared with candidate</span>
           </label>
@@ -311,7 +311,7 @@
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-[#172B32] flex items-center justify-between">
             <span class="flex items-center gap-1.5">
-              <span>💬 Constructive Candidate Feedback</span>
+              <span class="inline-flex items-center gap-1.5"><app-icon name="message-feedback" className="w-3.5 h-3.5" /> Constructive Candidate Feedback</span>
             </span>
             <span class="text-[10px] text-[#4E6770] font-normal">Included in candidate update notification</span>
           </label>
