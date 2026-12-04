@@ -2,9 +2,10 @@ import { Component, computed, HostListener, inject, OnInit, signal } from '@angu
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin, of, catchError } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { CandidateMatch, JobResponse } from '../../../core/models/candidate.models';
+import { CandidateMatch, ContractItem, JobResponse } from '../../../core/models/candidate.models';
 import { OfferDraftModalComponent } from '../offer-draft-modal/offer-draft-modal.component';
 
 @Component({
@@ -23,11 +24,13 @@ export class CandidateReviewComponent implements OnInit {
   jobId = signal<string>('');
   jobDetails = signal<JobResponse | null>(null);
   candidates = signal<CandidateMatch[]>([]);
+  jobContracts = signal<ContractItem[]>([]);
   currentIndex = signal<number>(0);
   viewMode = signal<'stack' | 'table'>('stack');
   selectedTableCandidate = signal<CandidateMatch | null>(null);
   
   isLoading = signal<boolean>(true);
+  isRejectingId = signal<string | null>(null);
   swipeDirection = signal<'left' | 'right' | null>(null);
 
   // --- Company Persona AI Sensitivity Threshold ---
@@ -53,8 +56,50 @@ export class CandidateReviewComponent implements OnInit {
     return 65;
   }
 
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment() {
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
+
+  isContractSigned(candidate?: CandidateMatch | null): boolean {
+    if (!candidate) return false;
+    // 1. Check direct match fields
+    if (
+      candidate.status === 'Contract Signed' ||
+      candidate.status === 'Offer Accepted' ||
+      candidate.offer?.status === 'Accepted' ||
+      candidate.offer?.signed_by_candidate
+    ) {
+      return true;
+    }
+    // 2. Check from contracts container (separate container)
+    const list = this.jobContracts();
+    const matchContract = list.find(c => 
+      (c.matchId && c.matchId === candidate.id) ||
+      (c.match_id && c.match_id === candidate.id) ||
+      (c.candidateId && (candidate as any).candidateId && c.candidateId === (candidate as any).candidateId) ||
+      (c.candidateEmail && candidate.candidateEmail && c.candidateEmail.toLowerCase() === candidate.candidateEmail.toLowerCase())
+    );
+    if (matchContract) {
+      const cStatus = matchContract.status || matchContract.offerStatus || (matchContract as any).offer_status;
+      if (
+        cStatus === 'Accepted' ||
+        cStatus === 'Contract Signed' ||
+        matchContract.signedByCandidate ||
+        (matchContract as any).signed_by_candidate
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   canShortlist(candidate?: CandidateMatch | null): boolean {
     if (!candidate) return false;
+    if (this.isContractSigned(candidate)) return false;
     const score = candidate.evaluation?.overall_match_score ?? 0;
     return score >= this.sensitivityThreshold();
   }
@@ -146,9 +191,68 @@ export class CandidateReviewComponent implements OnInit {
 
   private loadCandidates() {
     this.isLoading.set(true);
-    this.apiService.getJobMatches(this.jobId()).subscribe({
-      next: (data) => {
-        const sorted = data.sort((a, b) => {
+    const jId = this.jobId();
+    forkJoin({
+      matches: this.apiService.getJobMatches(jId),
+      contracts: this.apiService.getRecruiterContracts(jId).pipe(
+        catchError((err) => {
+          console.error('Failed to load contracts from contracts container', err);
+          return of([] as ContractItem[]);
+        })
+      )
+    }).subscribe({
+      next: ({ matches, contracts }) => {
+        this.jobContracts.set(contracts || []);
+
+        const contractMap = new Map<string, ContractItem>();
+        for (const c of (contracts || [])) {
+          if (c.matchId) contractMap.set(c.matchId, c);
+          if (c.match_id) contractMap.set(c.match_id, c);
+          if (c.id) contractMap.set(c.id, c);
+          if (c.candidateEmail) contractMap.set(c.candidateEmail.toLowerCase(), c);
+        }
+
+        const enriched: CandidateMatch[] = (matches || []).map(m => {
+          const c = contractMap.get(m.id) || (m.candidateEmail ? contractMap.get(m.candidateEmail.toLowerCase()) : undefined);
+          if (c) {
+            const cStatus = c.status || c.offerStatus || (c as any).offer_status;
+            const isSigned = c.signedByCandidate || (c as any).signed_by_candidate || cStatus === 'Accepted' || cStatus === 'Contract Signed';
+            if (isSigned) {
+              const offerObj: any = {
+                offer_id: m.offer?.offer_id || c.id || c.contractId || (c as any).contract_id || `offer_${m.id}`,
+                job_id: m.offer?.job_id || c.jobId || (c as any).job_id || jId,
+                match_id: m.offer?.match_id || m.id,
+                candidate_id: m.offer?.candidate_id || c.candidateId || (c as any).candidate_id,
+                candidate_name: m.offer?.candidate_name || c.candidateName || (c as any).candidate_name || m.candidateName,
+                candidate_email: m.offer?.candidate_email || c.candidateEmail || (c as any).candidate_email || m.candidateEmail,
+                annual_base_salary: c.annualBaseSalary || (c as any).annual_base_salary || m.offer?.annual_base_salary || 0,
+                currency: c.currency || m.offer?.currency || 'CHF',
+                contract_type: c.contractType || (c as any).contract_type || m.offer?.contract_type || 'Full-Time Permanent',
+                start_date: c.startDate || (c as any).start_date || m.offer?.start_date || '',
+                commission_amount: (c as any).commissionAmount || (c as any).commission_amount || m.offer?.commission_amount || 0,
+                commission_rate_percent: (c as any).commissionRatePercent || (c as any).commission_rate_percent || m.offer?.commission_rate_percent || 10,
+                status: 'Accepted' as const,
+                signed_by_candidate: true,
+                signed_at: c.signedAt || (c as any).signed_at || m.offer?.signed_at,
+                signature_legal_name: c.signatureLegalName || (c as any).signature_legal_name || (c as any).signed_name || m.offer?.signature_legal_name,
+                created_at: m.offer?.created_at || (c as any).createdAt || (c as any).created_at || new Date().toISOString(),
+                updated_at: m.offer?.updated_at || (c as any).updatedAt || (c as any).updated_at || new Date().toISOString(),
+                ...(m.offer || {})
+              };
+              offerObj.status = 'Accepted';
+              offerObj.signed_by_candidate = true;
+
+              return {
+                ...m,
+                status: m.status === 'Rejected' ? m.status : 'Contract Signed',
+                offer: offerObj
+              };
+            }
+          }
+          return m;
+        });
+
+        const sorted: CandidateMatch[] = enriched.sort((a, b) => {
           const scoreA = a.evaluation?.overall_match_score ?? -1;
           const scoreB = b.evaluation?.overall_match_score ?? -1;
           return scoreB - scoreA;
@@ -204,6 +308,7 @@ export class CandidateReviewComponent implements OnInit {
   
   getDisplayVerdict(candidate?: CandidateMatch | null): string {
     if (!candidate) return 'Pending';
+    if (this.isContractSigned(candidate)) return 'Contract Signed';
     if (candidate.status === 'Rejected') return 'Rejected';
     if (candidate.status === 'Shortlisted') return 'Shortlisted';
     return candidate.evaluation?.fit_verdict || candidate.status || 'Pending';
@@ -212,6 +317,7 @@ export class CandidateReviewComponent implements OnInit {
   getVerdictBadgeClass(verdict: string | undefined): string {
     if (!verdict || verdict === 'Pending') return 'bg-[#F8FBFA] text-[#4E6770] border-[#D5EDED]';
     if (verdict === 'Rejected') return 'bg-rose-50 text-rose-800 border-rose-200';
+    if (verdict === 'Contract Signed') return 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] font-bold shadow-2xs';
     if (verdict === 'Shortlisted') return 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] font-bold';
     if (verdict === 'Strong Match') return 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] font-bold';
     if (verdict === 'Moderate Match') return 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] font-semibold';
@@ -229,14 +335,21 @@ export class CandidateReviewComponent implements OnInit {
     const target = candidate || this.currentCandidate;
     if (!target) return;
 
+    if (this.isContractSigned(target)) {
+      this.showToast('Candidate contract is already signed. Cannot reject.', 'info');
+      return;
+    }
+
     const isStackCard = !this.selectedTableCandidate() && (!candidate || candidate.id === this.currentCandidate?.id);
     if (isStackCard) {
       this.swipeDirection.set('left');
     }
 
     const currentJobId = this.jobId() || target.jobId;
+    this.isRejectingId.set(target.id);
     this.apiService.updateMatchStatus(currentJobId, target.id, 'Rejected').subscribe({
       next: (updatedMatch) => {
+        this.isRejectingId.set(null);
         const updated = updatedMatch || { ...target, status: 'Rejected', interview: undefined };
         this.candidates.update(list => list.map(c => c.id === target.id ? { ...c, ...updated, status: 'Rejected', interview: undefined } : c));
         if (this.selectedTableCandidate()?.id === target.id) {
@@ -245,6 +358,7 @@ export class CandidateReviewComponent implements OnInit {
         this.showToast(`Candidate ${target.candidateName || ''} marked as Rejected`, 'info');
       },
       error: (err) => {
+        this.isRejectingId.set(null);
         console.error('Reject failed', err);
         this.showToast('Failed to reject candidate. Please try again.', 'error');
       }
@@ -372,8 +486,17 @@ export class CandidateReviewComponent implements OnInit {
   }
 
   openScheduleModal(candidate?: CandidateMatch) {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     const target = candidate || this.currentCandidate;
     if (!target) return;
+
+    if (this.isContractSigned(target)) {
+      this.showToast('Candidate contract is already signed. Rescheduling is not allowed.', 'info');
+      return;
+    }
 
     if (!this.canShortlist(target)) {
       const score = target.evaluation?.overall_match_score ?? 0;
@@ -416,6 +539,11 @@ export class CandidateReviewComponent implements OnInit {
   confirmScheduleAndShortlist() {
     const target = this.schedulingCandidate();
     if (!target) return;
+
+    if (this.isContractSigned(target)) {
+      this.scheduleError.set('Candidate contract is already signed. Interview cannot be rescheduled.');
+      return;
+    }
 
     if (!this.canShortlist(target)) {
       const score = target.evaluation?.overall_match_score ?? 0;
@@ -570,8 +698,18 @@ export class CandidateReviewComponent implements OnInit {
       event.preventDefault();
       event.stopPropagation();
     }
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     const target = candidate || this.currentCandidate;
     if (!target) return;
+
+    if (this.isContractSigned(target)) {
+      this.showToast('Employment contract is already signed and legally binding.', 'info');
+      return;
+    }
+
     if (!this.canDraftOffer(target)) {
       this.showToast('Contract offers can only be drafted after the candidate has completed and passed the interview.', 'info');
       return;
@@ -599,6 +737,11 @@ export class CandidateReviewComponent implements OnInit {
     if (this.selectedTableCandidate()?.id === target.id) {
       this.selectedTableCandidate.update(c => c ? { ...c, ...updated } : null);
     }
+    // Also re-sync contracts from contracts container
+    this.apiService.getRecruiterContracts(this.jobId()).subscribe({
+      next: (contracts) => this.jobContracts.set(contracts || []),
+      error: () => {}
+    });
     this.showToast(
       event.isDraft 
         ? `Offer draft saved for ${target.candidateName} (Candidate not notified)` 

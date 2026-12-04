@@ -70,7 +70,7 @@ export class SignupComponent {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.apiService.signup(this.email, this.password, this.fullName).subscribe({
+    this.apiService.signup(this.email, this.password, this.fullName, { account_type: 'candidate' }).subscribe({
       next: (res) => {
         this.isLoading = false;
         this.authService.loginCandidate({

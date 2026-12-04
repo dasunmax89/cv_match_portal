@@ -33,6 +33,17 @@
           • {{ jobDetails()?.criteria?.minimum_years_experience }}+ Yrs Exp
         }
       </p>
+      @if (isTrialExpired) {
+        <div class="w-full mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-medium">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-600 shrink-0"></span>
+            <span><strong>Trial Expired:</strong> Candidate phone/email and resume downloads are restricted. Interview scheduling and offer drafting are disabled.</span>
+          </div>
+          <button (click)="openUpgradePayment()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shrink-0 cursor-pointer transition-colors">
+            Upgrade via Payrexx
+          </button>
+        </div>
+      }
     </div>
 
     <!-- Right Controls: Persona Sensitivity Badge & View Toggle -->
@@ -221,7 +232,11 @@
                       }
                     </div>
                   </div>
-                  <button (click)="openScheduleModal(candidate)" class="px-2.5 py-1 bg-white hover:bg-[#E3FDFD] text-[#244653] border border-[#71C9CE] rounded-lg font-bold text-[11px] transition-colors shrink-0 cursor-pointer">
+                  <button (click)="openScheduleModal(candidate)" 
+                          [disabled]="isContractSigned(candidate)"
+                          [title]="isContractSigned(candidate) ? 'Contract is signed. Interview cannot be rescheduled.' : 'Reschedule Interview'"
+                          [ngClass]="isContractSigned(candidate) ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : 'bg-white hover:bg-[#E3FDFD] text-[#244653] border-[#71C9CE] cursor-pointer'"
+                          class="px-2.5 py-1 rounded-lg font-bold text-[11px] border transition-colors shrink-0">
                     Reschedule
                   </button>
                 </div>
@@ -380,6 +395,12 @@
 
             <!-- Card Bottom Action Bar -->
             <div class="p-4 border-t border-[#D5EDED] bg-white flex flex-col gap-2.5">
+              @if (isContractSigned(candidate)) {
+                <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#CBF1F5]/80 border border-[#71C9CE] text-[#244653] text-xs font-bold text-center shadow-2xs">
+                  <svg class="w-4 h-4 text-[#244653] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <span>Employment contract is signed. Reject, reschedule, and sign actions are locked.</span>
+                </div>
+              }
               @if (candidate.status === 'Rejected') {
                 <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center">
                   <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -388,26 +409,34 @@
               }
               <div class="flex justify-between items-center gap-3">
                 <button (click)="reject(candidate)" 
-                        [disabled]="candidate.status === 'Rejected'"
-                        class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs border transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                        [ngClass]="candidate.status === 'Rejected' ? 'bg-rose-100/60 text-rose-400 border-rose-200 cursor-not-allowed' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                  {{ candidate.status === 'Rejected' ? 'Rejected' : 'Reject' }}
+                        [disabled]="candidate.status === 'Rejected' || isContractSigned(candidate) || isRejectingId() === candidate.id"
+                        class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs border transition-colors flex items-center justify-center gap-2"
+                        [ngClass]="(candidate.status === 'Rejected' || isContractSigned(candidate)) ? 'bg-rose-100/60 text-rose-400 border-rose-200 cursor-not-allowed' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 cursor-pointer disabled:opacity-60'"
+                        [title]="isContractSigned(candidate) ? 'Contract is signed. Candidate cannot be rejected.' : (candidate.status === 'Rejected' ? 'Candidate already rejected' : 'Reject Candidate')">
+                  @if (isRejectingId() === candidate.id) {
+                    <span class="w-3.5 h-3.5 border-2 border-rose-600 border-t-transparent rounded-full animate-spin"></span>
+                    <span>Rejecting...</span>
+                  } @else {
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    {{ candidate.status === 'Rejected' ? 'Rejected' : (isContractSigned(candidate) ? 'Contract Signed' : 'Reject') }}
+                  }
                 </button>
                 <button (click)="shortlist(candidate)" 
-                        [disabled]="!canShortlist(candidate)"
-                        [title]="!canShortlist(candidate) ? 'Candidate score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below Company Persona Sensitivity Threshold (' + sensitivityThreshold() + '%)' : 'Shortlist & Schedule Interview'"
-                        class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs border transition-all flex items-center justify-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE]"
-                        [ngClass]="canShortlist(candidate) ? 'bg-[#244653] hover:bg-[#1B353F] text-white border-[#244653] shadow-xs' : 'bg-[#F8FBFA] text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-60'">
-                  <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        [disabled]="!canShortlist(candidate) || isContractSigned(candidate)"
+                        [title]="isContractSigned(candidate) ? 'Contract is signed. Interview rescheduling is locked.' : (!canShortlist(candidate) ? 'Candidate score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below Company Persona Sensitivity Threshold (' + sensitivityThreshold() + '%)' : (candidate.interview ? 'Reschedule Interview' : 'Shortlist & Schedule Interview'))"
+                        class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs border transition-all flex items-center justify-center gap-2"
+                        [ngClass]="isContractSigned(candidate) ? 'bg-[#F8FBFA] text-[#4E6770]/50 border-[#D5EDED] cursor-not-allowed opacity-60' : (canShortlist(candidate) ? 'bg-[#244653] hover:bg-[#1B353F] text-white border-[#244653] shadow-xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE]' : 'bg-[#F8FBFA] text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-60')">
+                  <svg class="w-4 h-4" [ngClass]="isContractSigned(candidate) ? 'text-[#4E6770]/50' : 'text-[#71C9CE]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                   {{ candidate.interview ? 'Reschedule' : 'Shortlist & Meet' }}
                 </button>
                 @if (canDraftOffer(candidate)) {
                 <button (click)="openOfferModal(candidate)" type="button"
-                        class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs border transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                        [ngClass]="candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9]' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-black border-[#71C9CE]' : 'bg-[#71C9CE] hover:bg-[#54B5BC] text-[#172B32] font-bold border-transparent'))">
+                        [disabled]="isContractSigned(candidate)"
+                        [title]="isContractSigned(candidate) ? 'Contract is signed and finalized.' : (candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : 'Draft Offer'))"
+                        class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs border transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                        [ngClass]="isContractSigned(candidate) ? 'bg-[#CBF1F5]/60 text-[#244653]/60 font-black border-[#71C9CE]/60 cursor-not-allowed opacity-75' : (candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] cursor-pointer' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] cursor-pointer' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-black border-[#71C9CE] cursor-pointer' : 'bg-[#71C9CE] hover:bg-[#54B5BC] text-[#172B32] font-bold border-transparent cursor-pointer')))">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                  <span>{{ candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : (candidate.offer?.status === 'Accepted' ? '✓ Signed' : 'Draft Offer')) }}</span>
+                  <span>{{ isContractSigned(candidate) ? '✓ Contract Signed' : (candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : (candidate.offer?.status === 'Accepted' ? '✓ Signed' : 'Draft Offer'))) }}</span>
                 </button>
                 }
               </div>
@@ -528,25 +557,30 @@
                     <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                   </button>
                   <button (click)="reject(candidate)" 
-                          [disabled]="candidate.status === 'Rejected'"
-                          class="p-2 rounded-lg transition-colors border cursor-pointer"
-                          [ngClass]="candidate.status === 'Rejected' ? 'text-rose-300 bg-rose-50/50 border-rose-100 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-50 border-rose-200'"
-                          [title]="candidate.status === 'Rejected' ? 'Candidate already rejected' : 'Reject Candidate'">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                          [disabled]="candidate.status === 'Rejected' || isContractSigned(candidate) || isRejectingId() === candidate.id"
+                          class="p-2 rounded-lg transition-colors border"
+                          [ngClass]="(candidate.status === 'Rejected' || isContractSigned(candidate)) ? 'text-rose-300 bg-rose-50/50 border-rose-100 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-50 border-rose-200 cursor-pointer disabled:opacity-60'"
+                          [title]="isContractSigned(candidate) ? 'Contract is signed. Candidate cannot be rejected.' : (candidate.status === 'Rejected' ? 'Candidate already rejected' : 'Reject Candidate')">
+                    @if (isRejectingId() === candidate.id) {
+                      <span class="block w-4 h-4 border-2 border-rose-600 border-t-transparent rounded-full animate-spin"></span>
+                    } @else {
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    }
                   </button>
                   <button (click)="shortlist(candidate)" 
-                          [disabled]="!canShortlist(candidate)"
-                          class="p-2 rounded-lg transition-colors border cursor-pointer"
-                          [ngClass]="canShortlist(candidate) ? 'text-[#244653] hover:bg-[#CBF1F5] border-[#71C9CE]' : 'text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-40'"
-                          [title]="!canShortlist(candidate) ? 'Score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below Company Persona Sensitivity Threshold (' + sensitivityThreshold() + '%)' : (candidate.interview ? 'Reschedule Interview' : 'Shortlist & Schedule Interview')">
-                    <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                          [disabled]="!canShortlist(candidate) || isContractSigned(candidate)"
+                          class="p-2 rounded-lg transition-colors border"
+                          [ngClass]="isContractSigned(candidate) ? 'text-[#4E6770]/40 border-[#D5EDED] cursor-not-allowed opacity-40' : (canShortlist(candidate) ? 'text-[#244653] hover:bg-[#CBF1F5] border-[#71C9CE] cursor-pointer' : 'text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-40')"
+                          [title]="isContractSigned(candidate) ? 'Contract is signed. Interview rescheduling is locked.' : (!canShortlist(candidate) ? 'Score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below Company Persona Sensitivity Threshold (' + sensitivityThreshold() + '%)' : (candidate.interview ? 'Reschedule Interview' : 'Shortlist & Schedule Interview'))">
+                    <svg class="w-4 h-4" [ngClass]="isContractSigned(candidate) ? 'text-[#4E6770]/40' : 'text-[#71C9CE]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                   </button>
                   @if (canDraftOffer(candidate)) {
                   <button (click)="openOfferModal(candidate)" 
-                          class="p-2 rounded-lg transition-colors border cursor-pointer"
-                          [ngClass]="candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9]' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-bold border-[#71C9CE]' : 'text-[#172B32] hover:bg-[#E3FDFD] border-[#D5EDED]'))"
-                          [title]="candidate.offer?.status === 'Draft' ? 'Offer Drafting (Edit terms)' : (candidate.offer?.status === 'Offered' ? 'Offer Extended (Review/Update)' : (candidate.offer?.status === 'Accepted' ? 'Contract Signed' : 'Draft Contract Offer'))">
-                    <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                          [disabled]="isContractSigned(candidate)"
+                          class="p-2 rounded-lg transition-colors border"
+                          [ngClass]="isContractSigned(candidate) ? 'bg-[#CBF1F5]/60 text-[#244653]/60 border-[#71C9CE]/60 cursor-not-allowed opacity-70' : (candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] cursor-pointer' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] cursor-pointer' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-bold border-[#71C9CE] cursor-pointer' : 'text-[#172B32] hover:bg-[#E3FDFD] border-[#D5EDED] cursor-pointer')))"
+                          [title]="isContractSigned(candidate) ? 'Contract is signed and finalized.' : (candidate.offer?.status === 'Draft' ? 'Offer Drafting (Edit terms)' : (candidate.offer?.status === 'Offered' ? 'Offer Extended (Review/Update)' : (candidate.offer?.status === 'Accepted' ? 'Contract Signed' : 'Draft Contract Offer')))">
+                    <svg class="w-4 h-4" [ngClass]="isContractSigned(candidate) ? 'text-[#244653]/60' : 'text-[#71C9CE]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                   </button>
                   }
                 </div>
@@ -624,7 +658,11 @@
                   <span class="p-1.5 bg-[#244653] text-white rounded-lg text-xs leading-none">📅</span>
                   <span class="text-xs font-bold uppercase tracking-wider text-[#244653]">Interview Scheduled & Confirmed</span>
                 </div>
-                <button (click)="openScheduleModal(candidate)" class="px-3 py-1 bg-white hover:bg-[#E3FDFD] text-[#244653] border border-[#71C9CE] rounded-lg text-xs font-bold transition-colors cursor-pointer">
+                <button (click)="openScheduleModal(candidate)" 
+                        [disabled]="isContractSigned(candidate)"
+                        [title]="isContractSigned(candidate) ? 'Contract is signed. Interview cannot be rescheduled.' : 'Edit / Reschedule'"
+                        [ngClass]="isContractSigned(candidate) ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : 'bg-white hover:bg-[#E3FDFD] text-[#244653] border-[#71C9CE] cursor-pointer'"
+                        class="px-3 py-1 rounded-lg text-xs font-bold border transition-colors">
                   Edit / Reschedule
                 </button>
               </div>
@@ -679,7 +717,12 @@
                 </span>
               </div>
             </div>
-            @if (candidate.resumeUrl) {
+            @if (isTrialExpired) {
+              <button (click)="openUpgradePayment()" class="px-3.5 py-2 rounded-lg bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer" title="Upgrade to Recruiter Pro to download full candidate CVs.">
+                <span>🔒 Resume Locked</span>
+                <span class="text-[10px] text-rose-500 font-normal">(Upgrade)</span>
+              </button>
+            } @else if (candidate.resumeUrl) {
               <a [href]="candidate.resumeUrl" target="_blank" class="px-4 py-2 rounded-lg bg-white border border-[#D5EDED] text-xs font-bold text-[#244653] hover:bg-[#E3FDFD] hover:border-[#71C9CE] transition-colors flex items-center gap-1.5 shadow-2xs">
                 <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 View PDF Resume
@@ -840,6 +883,12 @@
 
         <!-- Modal Footer Actions -->
         <div class="p-4 border-t border-[#D5EDED] bg-[#F8FBFA] flex flex-col gap-2.5">
+          @if (isContractSigned(candidate)) {
+            <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#CBF1F5]/80 border border-[#71C9CE] text-[#244653] text-xs font-bold text-center shadow-2xs">
+              <svg class="w-4 h-4 text-[#244653] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>Employment contract is signed. Reject, reschedule, and sign actions are locked.</span>
+            </div>
+          }
           @if (candidate.status === 'Rejected') {
             <div class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center">
               <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -848,27 +897,35 @@
           }
           <div class="flex justify-between items-center gap-3">
             <button (click)="reject(candidate)" 
-                    [disabled]="candidate.status === 'Rejected'"
-                    class="px-4 py-2.5 rounded-xl font-semibold text-xs border transition-colors flex items-center gap-2 cursor-pointer"
-                    [ngClass]="candidate.status === 'Rejected' ? 'bg-rose-100/60 text-rose-400 border-rose-200 cursor-not-allowed' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-              {{ candidate.status === 'Rejected' ? 'Candidate Rejected' : 'Reject Candidate' }}
+                    [disabled]="candidate.status === 'Rejected' || isContractSigned(candidate) || isRejectingId() === candidate.id"
+                    class="px-4 py-2.5 rounded-xl font-semibold text-xs border transition-colors flex items-center gap-2"
+                    [ngClass]="(candidate.status === 'Rejected' || isContractSigned(candidate)) ? 'bg-rose-100/60 text-rose-400 border-rose-200 cursor-not-allowed' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 cursor-pointer disabled:opacity-60'"
+                    [title]="isContractSigned(candidate) ? 'Contract is signed. Candidate cannot be rejected.' : (candidate.status === 'Rejected' ? 'Candidate already rejected' : 'Reject Candidate')">
+              @if (isRejectingId() === candidate.id) {
+                <span class="w-3.5 h-3.5 border-2 border-rose-600 border-t-transparent rounded-full animate-spin"></span>
+                <span>Rejecting...</span>
+              } @else {
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                {{ candidate.status === 'Rejected' ? 'Candidate Rejected' : (isContractSigned(candidate) ? 'Contract Signed' : 'Reject Candidate') }}
+              }
             </button>
             <div class="flex items-center gap-2.5">
               <button (click)="shortlist(candidate)" 
-                      [disabled]="!canShortlist(candidate)"
-                      [title]="!canShortlist(candidate) ? 'Candidate score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below the Company Persona Screening Sensitivity Threshold (' + sensitivityThreshold() + '%)' : 'Shortlist & Schedule Interview'"
-                      class="px-4 py-2.5 rounded-xl font-bold text-xs border transition-colors flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE]"
-                      [ngClass]="canShortlist(candidate) ? 'bg-[#244653] hover:bg-[#1B353F] text-white border-[#244653]' : 'bg-[#F8FBFA] text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-60'">
-                <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                      [disabled]="!canShortlist(candidate) || isContractSigned(candidate)"
+                      [title]="isContractSigned(candidate) ? 'Contract is signed. Interview rescheduling is locked.' : (!canShortlist(candidate) ? 'Candidate score (' + (candidate.evaluation?.overall_match_score ?? 0) + '%) is below the Company Persona Screening Sensitivity Threshold (' + sensitivityThreshold() + '%)' : (candidate.interview ? 'Reschedule Interview' : 'Shortlist & Schedule'))"
+                      class="px-4 py-2.5 rounded-xl font-bold text-xs border transition-colors flex items-center gap-2"
+                      [ngClass]="isContractSigned(candidate) ? 'bg-[#F8FBFA] text-[#4E6770]/50 border-[#D5EDED] cursor-not-allowed opacity-60' : (canShortlist(candidate) ? 'bg-[#244653] hover:bg-[#1B353F] text-white border-[#244653] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE]' : 'bg-[#F8FBFA] text-[#4E6770] border-[#D5EDED] cursor-not-allowed opacity-60')">
+                <svg class="w-4 h-4" [ngClass]="isContractSigned(candidate) ? 'text-[#4E6770]/50' : 'text-[#71C9CE]'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                 {{ candidate.interview ? 'Reschedule Interview' : 'Shortlist & Schedule' }}
               </button>
               @if (canDraftOffer(candidate)) {
               <button (click)="openOfferModal(candidate)" type="button"
-                      class="px-4 py-2.5 rounded-xl font-bold text-xs border transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                      [ngClass]="candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9]' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-bold border-[#71C9CE]' : 'bg-[#71C9CE] hover:bg-[#54B5BC] text-[#172B32] font-bold border-transparent'))">
+                      [disabled]="isContractSigned(candidate)"
+                      [title]="isContractSigned(candidate) ? 'Contract is signed and finalized.' : (candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : 'Draft Contract Offer'))"
+                      class="px-4 py-2.5 rounded-xl font-bold text-xs border transition-all flex items-center gap-1.5 shadow-2xs"
+                      [ngClass]="isContractSigned(candidate) ? 'bg-[#CBF1F5]/60 text-[#244653]/60 font-bold border-[#71C9CE]/60 cursor-not-allowed opacity-75' : (candidate.offer?.status === 'Draft' ? 'bg-[#E3FDFD] text-[#244653] border-[#A6E3E9] cursor-pointer' : (candidate.offer?.status === 'Offered' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE] cursor-pointer' : (candidate.offer?.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] font-bold border-[#71C9CE] cursor-pointer' : 'bg-[#71C9CE] hover:bg-[#54B5BC] text-[#172B32] font-bold border-transparent cursor-pointer')))">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                <span>{{ candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : (candidate.offer?.status === 'Accepted' ? '✓ Contract Signed' : 'Draft Contract Offer')) }}</span>
+                <span>{{ isContractSigned(candidate) ? '✓ Contract Signed' : (candidate.offer?.status === 'Draft' ? 'Edit Draft Offer' : (candidate.offer?.status === 'Offered' ? 'Offer Extended' : (candidate.offer?.status === 'Accepted' ? '✓ Contract Signed' : 'Draft Contract Offer')) ) }}</span>
               </button>
               }
             </div>

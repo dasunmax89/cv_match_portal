@@ -27,11 +27,22 @@ import { OfferDraftModalComponent } from '../offer-draft-modal/offer-draft-modal
 })
 export class RecruiterInterviewsComponent implements OnInit {
   private apiService = inject(ApiService);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
   private router = inject(Router);
+
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment() {
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
 
   isLoading = signal<boolean>(true);
   isActionLoading = signal<boolean>(false);
+  finishingInterviewId = signal<string | null>(null);
+  resendingInviteeEmail = signal<string | null>(null);
+  isSavingDraft = signal<boolean>(false);
   searchQuery = signal<string>('');
   activeFilter = signal<'all' | 'today_upcoming' | 'needs_eval' | 'passed' | 'offers_drafting' | 'offers_extended' | 'offers_accepted' | 'failed'>('all');
 
@@ -190,11 +201,17 @@ export class RecruiterInterviewsComponent implements OnInit {
       event.preventDefault();
       event.stopPropagation();
     }
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
 
     this.isActionLoading.set(true);
+    this.finishingInterviewId.set(item.id);
     this.apiService.finishInterview(item.jobId, item.id).subscribe({
       next: (updatedMatch) => {
         this.isActionLoading.set(false);
+        this.finishingInterviewId.set(null);
         this.updateLocalInterviewData(item.jobId, item.id, updatedMatch);
         const invCount = item.interview?.interviewers?.length || 0;
         const msg = invCount > 0
@@ -205,6 +222,7 @@ export class RecruiterInterviewsComponent implements OnInit {
       },
       error: (err) => {
         this.isActionLoading.set(false);
+        this.finishingInterviewId.set(null);
         console.error('Failed to finish interview:', err);
         alert(err?.error?.detail || 'Failed to mark interview as finished. Please try again.');
       }
@@ -216,18 +234,25 @@ export class RecruiterInterviewsComponent implements OnInit {
       event.preventDefault();
       event.stopPropagation();
     }
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     const item = this.selectedInterview();
     if (!item) return;
 
     this.isActionLoading.set(true);
+    this.resendingInviteeEmail.set(email);
     this.apiService.resendInviteeFeedback(item.jobId, item.id, email).subscribe({
       next: () => {
         this.isActionLoading.set(false);
+        this.resendingInviteeEmail.set(null);
         this.decisionSuccess.set(`Feedback link and secret code resent to ${email}`);
         setTimeout(() => this.decisionSuccess.set(null), 4000);
       },
       error: (err) => {
         this.isActionLoading.set(false);
+        this.resendingInviteeEmail.set(null);
         this.decisionError.set(err?.error?.detail || 'Failed to resend feedback email.');
       }
     });
@@ -409,10 +434,15 @@ export class RecruiterInterviewsComponent implements OnInit {
 
   // Save Notes Draft
   saveDraftNotes() {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     const item = this.selectedInterview();
     if (!item) return;
 
     this.isActionLoading.set(true);
+    this.isSavingDraft.set(true);
     this.decisionError.set(null);
     this.decisionSuccess.set(null);
 
@@ -433,12 +463,14 @@ export class RecruiterInterviewsComponent implements OnInit {
     this.apiService.saveInterviewNotes(item.jobId, item.id, payload).subscribe({
       next: (updatedMatch) => {
         this.isActionLoading.set(false);
+        this.isSavingDraft.set(false);
         this.decisionSuccess.set('Interview notes & ratings saved successfully as draft.');
         this.updateLocalInterviewData(item.jobId, item.id, updatedMatch);
         setTimeout(() => this.decisionSuccess.set(null), 3000);
       },
       error: (err) => {
         this.isActionLoading.set(false);
+        this.isSavingDraft.set(false);
         console.error('Failed to save interview notes', err);
         this.decisionError.set(err?.error?.detail || 'Failed to save notes. Please try again.');
       }
@@ -483,6 +515,10 @@ export class RecruiterInterviewsComponent implements OnInit {
 
   // Confirm Decision
   confirmDecision(advanceToOffer: boolean = false) {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     const item = this.selectedInterview();
     if (!item) return;
 
@@ -628,28 +664,28 @@ export class RecruiterInterviewsComponent implements OnInit {
     if (offerStatus === 'Accepted' || item.status === 'Contract Signed') {
       return {
         label: 'Contract Signed',
-        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-extrabold',
+        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-extrabold whitespace-nowrap',
         icon: '✓'
       };
     }
     if (offerStatus === 'Offered' || item.status === 'Offer Extended' || item.status === 'Offered') {
       return {
-        label: 'Offer Extended',
-        css: 'bg-[#244653] text-[#CBF1F5] border border-[#244653] font-bold',
+        label: 'Extended',
+        css: 'bg-[#244653] text-[#CBF1F5] border border-[#244653] font-bold whitespace-nowrap',
         icon: 'extended_rec.svg'
       };
     }
     if (offerStatus === 'Draft' || item.status === 'Offer Drafting') {
       return {
-        label: 'Offer Drafting',
-        css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] font-bold',
+        label: 'Drafting',
+        css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] font-bold whitespace-nowrap',
         icon: '📝'
       };
     }
     if (offerStatus === 'Declined') {
       return {
-        label: 'Offer Declined',
-        css: 'bg-rose-50 text-rose-800 border-rose-300 font-semibold',
+        label: 'Declined',
+        css: 'bg-rose-50 text-rose-800 border-rose-300 font-semibold whitespace-nowrap',
         icon: '✕'
       };
     }
@@ -660,41 +696,41 @@ export class RecruiterInterviewsComponent implements OnInit {
     if (outcome === 'Passed' || status === 'Interview Passed' || status === 'Passed') {
       return {
         label: 'Passed ✓',
-        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold',
+        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold whitespace-nowrap',
         icon: '✓'
       };
     }
     if (outcome === 'Failed' || status === 'Rejected' || status === 'Interview Failed') {
       return {
         label: 'Unsuccessful',
-        css: 'bg-rose-50 text-rose-700 border-rose-200 font-semibold',
+        css: 'bg-rose-50 text-rose-700 border-rose-200 font-semibold whitespace-nowrap',
         icon: '✕'
       };
     }
     if (this.isInterviewFinished(item) && !outcome) {
       return {
         label: 'Finished (Ready for Eval)',
-        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold',
+        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold whitespace-nowrap',
         icon: '✓'
       };
     }
     if (this.isPast(item.interview?.scheduled_at)) {
       return {
         label: 'Awaiting Results',
-        css: 'bg-[#FEF9C3] text-[#854D0E] border-[#FEF08A] font-bold animate-pulse',
+        css: 'bg-[#FEF9C3] text-[#854D0E] border-[#FEF08A] font-bold animate-pulse whitespace-nowrap',
         icon: 'feedback_rec.svg'
       };
     }
     if (this.isToday(item.interview?.scheduled_at)) {
       return {
         label: 'Today',
-        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold',
+        css: 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-bold whitespace-nowrap',
         icon: '📅'
       };
     }
     return {
       label: 'Upcoming',
-      css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9]',
+      css: 'bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] whitespace-nowrap',
       icon: '🕒'
     };
   }
@@ -729,6 +765,10 @@ export class RecruiterInterviewsComponent implements OnInit {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
+    }
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
     }
     if (!this.canOfferContract(item)) {
       alert('Contract offers can only be offered after the candidate has completed and passed the interview.');

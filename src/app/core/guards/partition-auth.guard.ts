@@ -22,6 +22,21 @@ export const recruiterAuthGuard: CanActivateFn = (route, state) => {
   return router.createUrlTree(['/recruiter/login']);
 };
 
+export const recruiterActiveSubscriptionGuard: CanActivateFn = (route, state) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (!authService.isRecruiterLoggedIn()) {
+    return router.createUrlTree(['/recruiter/login']);
+  }
+
+  if (authService.isTrialExpired()) {
+    return router.createUrlTree(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
+
+  return true;
+};
+
 export const managementAuthGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);

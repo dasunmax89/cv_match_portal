@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { JobOverviewItem, CandidateMatch } from '../../../core/models/candidate.models';
 
 @Component({
@@ -13,11 +14,20 @@ import { JobOverviewItem, CandidateMatch } from '../../../core/models/candidate.
 })
 export class RecruiterJobListComponent implements OnInit {
   private apiService = inject(ApiService);
+  private authService = inject(AuthService);
   private router = inject(Router);
 
   jobs = signal<JobOverviewItem[]>([]);
   isLoading = signal<boolean>(true);
   searchQuery = signal<string>('');
+
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment() {
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
 
   ngOnInit() {
     this.fetchJobs();
@@ -87,6 +97,10 @@ export class RecruiterJobListComponent implements OnInit {
   }
 
   createNewJob() {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     this.router.navigate(['/recruiter/create']);
   }
 

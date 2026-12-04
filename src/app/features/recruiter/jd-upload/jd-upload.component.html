@@ -42,6 +42,33 @@
     </p>
   </div>
 
+  <!-- Trial Expired Paywall Card -->
+  @if (isTrialExpired) {
+  <div class="p-6 bg-gradient-to-r from-amber-50 to-[#E3FDFD] border border-amber-200 rounded-3xl shadow-xs space-y-4">
+    <div class="flex items-start gap-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-xs">
+        🔒
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-extrabold text-[#172B32]">Job Creation Locked — Free Trial Expired</h3>
+        <p class="text-xs text-[#4E6770] leading-relaxed">
+          Your 30-day recruiter trial has ended. AI JD parsing, candidate matching, and job requisition publishing require an active subscription plan. Upgrade today to unlock unlimited job posts, candidate pipeline advancement, and digital contract execution.
+        </p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 pt-2">
+      <button (click)="openUpgradePayment()" type="button"
+        class="px-5 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
+        Upgrade to Active Plan
+      </button>
+      <a routerLink="/recruiter/jobs"
+        class="px-4 py-2.5 bg-white hover:bg-[#F8FBFA] text-[#244653] border border-[#D5EDED] font-semibold text-xs rounded-xl transition-all">
+        View Existing Jobs (Read-Only)
+      </a>
+    </div>
+  </div>
+  }
+
   <!-- Global Error Banner -->
   @if (errorMessage()) {
     <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-700 flex items-start space-x-3 text-sm font-medium">

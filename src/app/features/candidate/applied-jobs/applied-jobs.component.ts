@@ -108,7 +108,32 @@ export class CandidateAppliedJobsComponent implements OnInit {
   }
 
   get offersCount(): number {
-    return this.applications().filter(a => !!a.offer && a.offer.status === 'Offered').length;
+    return this.applications().filter(a => !!a.offer && a.offer.status !== 'Draft').length;
+  }
+
+  isContractSigned(app?: CandidateApplication | null): boolean {
+    if (!app) return false;
+    return !!(
+      app.offer?.status === 'Accepted' ||
+      app.offer?.signed_by_candidate ||
+      app.status === 'Placed' ||
+      app.status === 'Offer Accepted' ||
+      app.status === 'Contract Signed'
+    );
+  }
+
+  isOfferPendingSignature(app?: CandidateApplication | null): boolean {
+    if (!app) return false;
+    if (this.isContractSigned(app)) return false;
+    if (app.offer?.status === 'Declined' || app.offer?.status === 'Draft' || app.offer?.status === 'Cancelled') {
+      return false;
+    }
+    if (app.status === 'Offer Drafting') return false;
+    return !!(
+      app.offer?.status === 'Offered' ||
+      app.status === 'Offered' ||
+      app.status === 'Offer Extended'
+    );
   }
 
   get shortlistedCount(): number {
@@ -135,6 +160,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
 
   // --- Contract Offer Review & E-Signature Handlers ---
   openOfferModal(app: CandidateApplication) {
+    this.selectedJobForModal.set(null);
     this.selectedOfferForModal.set(app);
     this.offerActionError.set(null);
     this.offerActionSuccess.set(null);
@@ -370,16 +396,29 @@ export class CandidateAppliedJobsComponent implements OnInit {
     };
 
     this.apiService.candidateSignOffer(app.id, payload).subscribe({
-      next: (updatedOffer) => {
+      next: (response) => {
         this.isOfferSubmitting.set(false);
         this.offerActionSuccess.set('🎉 Congratulations! You have successfully signed and accepted the contract offer!');
+
+        const rawOffer = (response && response.offer) ? response.offer : response;
+        const newStatus = (response && response.status) ? response.status : 'Offer Accepted';
+
+        const updatedOffer: ContractOffer = {
+          ...(app.offer || {}),
+          ...rawOffer,
+          status: 'Accepted',
+          signed_by_candidate: true,
+          signature_legal_name: rawOffer.signature_legal_name || signature,
+          signed_name: rawOffer.signed_name || rawOffer.signature_legal_name || signature,
+          signed_at: rawOffer.signed_at || new Date().toISOString()
+        };
 
         // Update local application record
         const updatedList = this.applications().map(a => {
           if (a.id === app.id) {
             return {
               ...a,
-              status: 'Placed',
+              status: newStatus,
               offer: updatedOffer
             };
           }
@@ -392,7 +431,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
         if (currentModal && currentModal.id === app.id) {
           this.selectedOfferForModal.set({
             ...currentModal,
-            status: 'Placed',
+            status: newStatus,
             offer: updatedOffer
           });
         }
@@ -430,16 +469,27 @@ export class CandidateAppliedJobsComponent implements OnInit {
     };
 
     this.apiService.candidateDeclineOffer(app.id, payload).subscribe({
-      next: (updatedOffer) => {
+      next: (response) => {
         this.isOfferSubmitting.set(false);
         this.offerActionSuccess.set('You have declined this offer. Your recruiter and the hiring company have been notified.');
+
+        const rawOffer = (response && response.offer) ? response.offer : response;
+        const newStatus = (response && response.status) ? response.status : 'Rejected';
+
+        const updatedOffer: ContractOffer = {
+          ...(app.offer || {}),
+          ...rawOffer,
+          status: 'Declined',
+          decline_reason: this.declineReason().trim() || undefined,
+          declined_at: rawOffer.declined_at || new Date().toISOString()
+        };
 
         // Update local application record
         const updatedList = this.applications().map(a => {
           if (a.id === app.id) {
             return {
               ...a,
-              status: 'Rejected',
+              status: newStatus,
               offer: updatedOffer
             };
           }
@@ -480,10 +530,15 @@ export class CandidateAppliedJobsComponent implements OnInit {
   }
 
   getStatusBadgeClass(status?: string, hasInterview?: boolean, offer?: ContractOffer): string {
-    if (offer?.status === 'Accepted' || status === 'Placed') {
+    const isSigned = offer?.status === 'Accepted' || 
+                     offer?.signed_by_candidate || 
+                     status === 'Placed' || 
+                     status === 'Offer Accepted' || 
+                     status === 'Contract Signed';
+    if (isSigned) {
       return 'bg-[#CBF1F5] text-[#244653] border border-[#71C9CE] font-extrabold shadow-2xs';
     }
-    if (offer?.status === 'Offered' || status === 'Offered') {
+    if (offer?.status === 'Offered' || status === 'Offered' || status === 'Offer Extended') {
       return 'bg-[#244653] text-[#CBF1F5] border border-[#244653] font-black animate-pulse';
     }
     if (offer?.status === 'Draft' || status === 'Offer Drafting') {
@@ -504,8 +559,8 @@ export class CandidateAppliedJobsComponent implements OnInit {
   }
 
   getStatusLabel(app: CandidateApplication): string {
-    if (app.offer?.status === 'Accepted' || app.status === 'Placed') return 'Contract Signed ✓';
-    if (app.offer?.status === 'Offered' || app.status === 'Offered') return '🎉 Contract Offered!';
+    if (this.isContractSigned(app)) return 'Contract Signed ✓';
+    if (app.offer?.status === 'Offered' || app.status === 'Offered' || app.status === 'Offer Extended') return '🎉 Contract Offered!';
     if (app.offer?.status === 'Draft' || app.status === 'Offer Drafting') return 'Offer In Preparation 📝';
     if (app.offer?.status === 'Declined') return 'Offer Declined';
     if (app.status === 'Interview Passed' || app.interview?.outcome === 'Passed') return 'Interview Passed ✓';

@@ -22,6 +22,7 @@ import {
   DeclineOfferRequest,
   UpdateCommissionRequest,
   ManagementPlacementsResponse,
+  ContractItem,
   InviteeFeedbackInfoResponse,
   SubmitInviteeFeedbackPayload
 } from '../models/candidate.models';
@@ -73,6 +74,7 @@ export class ApiService {
           email,
           password_hash: passwordHash,
           full_name: fullName,
+          account_type: 'candidate',
           ...(extraData || {})
         })
       )
@@ -469,6 +471,11 @@ export class ApiService {
       `${this.baseUrl}/recruiter/jobs/${encodeURIComponent(jobId)}/matches/${encodeURIComponent(matchId)}/offer/pdf`,
       { responseType: 'blob' }
     );
+  }
+
+  getRecruiterContracts(jobId?: string): Observable<ContractItem[]> {
+    const params = jobId ? `?job_id=${encodeURIComponent(jobId)}` : '';
+    return this.http.get<ContractItem[]>(`${this.baseUrl}/recruiter/contracts${params}`);
   }
 
   getManagementPlacements(): Observable<ManagementPlacementsResponse> {

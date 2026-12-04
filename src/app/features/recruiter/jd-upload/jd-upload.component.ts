@@ -1,8 +1,9 @@
 import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { 
   JobResponse, 
   AnalyzeJobDescriptionResponse, 
@@ -14,13 +15,22 @@ import { AutoGrowDirective } from '../../../shared/directives/auto-grow.directiv
 @Component({
   selector: 'app-jd-upload',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, AutoGrowDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AutoGrowDirective],
   templateUrl: './jd-upload.component.html'
 })
 export class JdUploadComponent {
   private apiService = inject(ApiService);
+  public authService = inject(AuthService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment(): void {
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
 
   // Flow step: 'upload' -> 'review' (form review & edit) -> 'saved'
   currentStep = signal<'upload' | 'review' | 'saved'>('upload');
@@ -128,6 +138,10 @@ export class JdUploadComponent {
   }
 
   analyze() {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     this.errorMessage.set(null);
     this.validationErrors.set([]);
 
@@ -176,6 +190,10 @@ export class JdUploadComponent {
   }
 
   saveJob() {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     this.formSubmitted.set(true);
     this.errorMessage.set(null);
     this.validationErrors.set([]);

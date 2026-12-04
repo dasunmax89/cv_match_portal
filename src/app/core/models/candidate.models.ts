@@ -248,10 +248,18 @@ export interface UpdateCommissionRequest {
 export interface PlacementOverviewItem {
   matchId: string;
   match_id?: string;
+  contractId?: string;
+  contract_id?: string;
+  recruiterId?: string;
+  recruiter_id?: string;
   jobId: string;
   job_id?: string;
+  candidateId?: string;
+  candidate_id?: string;
   jobTitle: string;
   job_title?: string;
+  jobFilledCount?: number;
+  job_filled_count?: number;
   candidateName: string;
   candidate_name?: string;
   candidateEmail: string;
@@ -287,6 +295,65 @@ export interface PlacementOverviewItem {
   notes?: string;
   createdAt: string;
   created_at?: string;
+}
+
+export interface ContractItem {
+  id: string;
+  contractId?: string;
+  contract_id?: string;
+  recruiterId?: string;
+  recruiter_id?: string;
+  jobId: string;
+  job_id?: string;
+  candidateId?: string;
+  candidate_id?: string;
+  matchId?: string;
+  match_id?: string;
+  jobTitle?: string;
+  job_title?: string;
+  candidateName?: string;
+  candidate_name?: string;
+  candidateEmail?: string;
+  candidate_email?: string;
+  recruiterEmail?: string;
+  recruiter_email?: string;
+  companyName?: string;
+  company_name?: string;
+  companyCcEmail?: string;
+  company_cc_email?: string;
+  currency: string;
+  annualBaseSalary: number;
+  annual_base_salary?: number;
+  contractType: string;
+  contract_type?: string;
+  startDate?: string;
+  start_date?: string;
+  status: string;
+  offerStatus?: string;
+  offer_status?: string;
+  signedByCandidate?: boolean;
+  signed_by_candidate?: boolean;
+  signedAt?: string;
+  signed_at?: string;
+  signatureLegalName?: string;
+  signature_legal_name?: string;
+  signed_name?: string;
+  commissionAmount?: number;
+  commission_amount?: number;
+  commissionStatus?: string;
+  commission_status?: string;
+  invoiceReferenceId?: string;
+  invoice_reference_id?: string;
+  passportUrl?: string;
+  passport_url?: string;
+  tinCertificateUrl?: string;
+  tin_certificate_url?: string;
+  jobFilledCount?: number;
+  job_filled_count?: number;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+  updated_at?: string;
 }
 
 export interface ManagementPlacementsResponse {
@@ -390,6 +457,8 @@ export interface JobResponse {
   recruiter_email?: string;
   preliminary_job_order?: PreliminaryJobOrder;
   preliminaryJobOrder?: PreliminaryJobOrder;
+  filled_count?: number;
+  filledCount?: number;
 }
 
 export interface CandidateApplication {

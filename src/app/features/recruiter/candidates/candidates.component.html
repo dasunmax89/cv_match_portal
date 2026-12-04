@@ -25,15 +25,35 @@
         </svg>
         View Job Listings
       </a>
-      <a routerLink="/recruiter/create"
-        class="inline-flex items-center justify-center px-5 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all duration-200">
-        <svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-        </svg>
-        Post Job
-      </a>
+      @if (isTrialExpired) {
+        <button (click)="openUpgradePayment()"
+          class="inline-flex items-center justify-center px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold rounded-xl text-sm transition-colors shadow-2xs cursor-pointer"
+          title="Trial expired. Upgrade via Payrexx to post new jobs.">
+          <span>🔒 Post Job (Locked)</span>
+        </button>
+      } @else {
+        <a routerLink="/recruiter/create"
+          class="inline-flex items-center justify-center px-5 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all duration-200">
+          <svg class="w-5 h-5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Post Job
+        </a>
+      }
     </div>
   </div>
+
+  @if (isTrialExpired) {
+    <div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm font-medium">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+        <span>Candidate contact phone numbers, emails, and resume downloads are restricted during an expired trial. Upgrade to Recruiter Pro to view full candidate contact details.</span>
+      </div>
+      <button (click)="openUpgradePayment()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shrink-0 cursor-pointer transition-colors">
+        Upgrade via Payrexx
+      </button>
+    </div>
+  }
 
   <!-- Search, Filter & Count Bar -->
   <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
@@ -251,7 +271,13 @@
 
               <!-- Action button: Open Matching Component -->
               <div class="pt-2 border-t border-[#D5EDED] flex items-center justify-between">
-                @if (app.resumeUrl) {
+                @if (isTrialExpired) {
+                  <button (click)="openUpgradePayment(); $event.stopPropagation()"
+                    class="text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200 flex items-center gap-1 cursor-pointer transition-colors"
+                    title="Trial expired. Upgrade via Payrexx to download resume.">
+                    <span>🔒 Resume Locked</span>
+                  </button>
+                } @else if (app.resumeUrl) {
                   <a [href]="app.resumeUrl" target="_blank" (click)="$event.stopPropagation()"
                      class="text-[11px] font-semibold text-[#4E6770] hover:text-[#172B32] flex items-center gap-1">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>

@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { RecruiterLayout } from '../../layout/recruiter-layout/recruiter-layout.component';
 import { Login } from './login/login.component';
 import { Onboarding } from './onboarding/onboarding.component';
-import { recruiterAuthGuard } from '../../core/guards/partition-auth.guard';
+import { recruiterAuthGuard, recruiterActiveSubscriptionGuard } from '../../core/guards/partition-auth.guard';
 
 export const recruiterRoutes: Routes = [
   {
@@ -35,6 +35,7 @@ export const recruiterRoutes: Routes = [
       },
       {
         path: 'create',
+        canActivate: [recruiterActiveSubscriptionGuard],
         loadComponent: () => import('./jd-upload/jd-upload.component').then(m => m.JdUploadComponent)
       },
       {
@@ -48,6 +49,10 @@ export const recruiterRoutes: Routes = [
       {
         path: 'interviews',
         loadComponent: () => import('./interviews/interviews.component').then(m => m.RecruiterInterviewsComponent)
+      },
+      {
+        path: 'contracts',
+        loadComponent: () => import('./contracts/contracts.component').then(m => m.RecruiterContractsComponent)
       },
       {
         path: 'jobs/:jobId/details',

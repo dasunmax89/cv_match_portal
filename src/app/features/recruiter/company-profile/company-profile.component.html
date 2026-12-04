@@ -24,6 +24,19 @@
     </button>
   </div>
 
+  <!-- Upgrade Required Notice if redirected from a restricted action -->
+  @if (isUpgradeRequired()) {
+    <div class="p-4 bg-rose-50 border border-rose-300 rounded-2xl text-rose-900 flex items-start space-x-3 text-sm font-medium shadow-xs">
+      <svg class="w-5 h-5 text-rose-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div>
+        <p class="font-bold text-rose-950">Action Restricted — Subscription Upgrade Required</p>
+        <p class="text-xs text-rose-700 mt-0.5">The hiring action you attempted requires an active subscription because your 30-day trial has concluded. Complete your payment via Payrexx below to restore full access.</p>
+      </div>
+    </div>
+  }
+
   <!-- Trial & Subscription Status Banner (Company Profile) -->
   @if (isTrial) {
     <div class="relative overflow-hidden bg-amber-50/60 rounded-3xl border border-amber-300 p-6 sm:p-7 shadow-xs">
@@ -437,6 +450,20 @@
     <!-- TAB 3: TEAM INVITES & WORKSPACE ACCESS -->
     @if (currentTab() === 'invites') {
     <div class="space-y-6">
+      @if (isTrialExpired) {
+      <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">🔒</span>
+          <div>
+            <h4 class="text-xs font-black text-amber-900 uppercase tracking-wider">Team Invitations Locked (Trial Expired)</h4>
+            <p class="text-xs text-amber-700 mt-0.5">Your trial has concluded. Adding or inviting new team members requires an active subscription.</p>
+          </div>
+        </div>
+        <button (click)="isUpgradeRequired.set(true)" type="button" class="px-4 py-2 bg-[#244653] hover:bg-[#1A343E] text-white text-xs font-bold rounded-xl transition-all shrink-0 cursor-pointer">
+          Upgrade Now
+        </button>
+      </div>
+      }
       <div class="border-b border-[#D5EDED] pb-4">
         <h2 class="text-lg font-bold text-[#172B32] flex items-center gap-2">
           <svg class="w-5 h-5 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

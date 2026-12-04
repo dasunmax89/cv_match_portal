@@ -116,10 +116,17 @@
           </div>
 
           <!-- Key Metrics -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <div class="bg-[#F8FBFA] p-4 rounded-2xl border border-[#D5EDED]">
               <p class="text-xs text-[#4E6770] font-semibold uppercase tracking-wider">Approved Quota</p>
               <p class="text-lg font-bold text-[#244653] mt-1">{{ order?.total_approved_quantity }} Headcount</p>
+            </div>
+            <div class="bg-[#E3FDFD] p-4 rounded-2xl border border-[#A6E3E9]">
+              <p class="text-xs text-[#244653] font-semibold uppercase tracking-wider">Filled Positions</p>
+              <p class="text-lg font-bold text-[#244653] mt-1 flex items-baseline gap-1">
+                <span>{{ jobData.filled_count || jobData.filledCount || 0 }}</span>
+                <span class="text-xs font-normal text-[#4E6770]">/ {{ order?.total_approved_quantity || '—' }} Filled</span>
+              </p>
             </div>
             <div class="bg-[#F8FBFA] p-4 rounded-2xl border border-[#D5EDED]">
               <p class="text-xs text-[#4E6770] font-semibold uppercase tracking-wider">Monthly Salary</p>

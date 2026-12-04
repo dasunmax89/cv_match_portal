@@ -167,6 +167,9 @@
               <div>
                 <p class="font-bold text-[#172B32]">{{ item.candidateName || item.candidate_name }}</p>
                 <p class="text-[11px] text-[#4E6770]">{{ item.candidateEmail || item.candidate_email }}</p>
+                @if (item.candidateId || item.candidate_id) {
+                <p class="font-mono text-[10px] text-[#4E6770] mt-0.5">Cand ID: {{ item.candidateId || item.candidate_id }}</p>
+                }
                 @if (item.signed_name || item.signatureLegalName) {
                 <span class="inline-block mt-1 font-mono text-[10px] text-[#244653] bg-[#CBF1F5] px-1.5 py-0.5 rounded border border-[#71C9CE]/50">
                   Signed: {{ item.signed_name || item.signatureLegalName }}
@@ -175,11 +178,22 @@
               </div>
             </td>
 
-            <!-- Role & Job ID -->
+            <!-- Role & Job ID & Filled Count -->
             <td class="py-4 px-4">
-              <div>
+              <div class="space-y-1">
                 <p class="font-bold text-[#172B32]">{{ item.jobTitle || item.job_title }}</p>
-                <p class="text-[11px] font-mono text-[#4E6770]">ID: {{ item.jobId || item.job_id }}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-mono text-[#4E6770]">Job ID: {{ item.jobId || item.job_id }}</span>
+                  @if (item.jobFilledCount !== undefined && item.jobFilledCount !== null) {
+                  <span class="text-[10px] font-bold bg-[#E3FDFD] text-[#244653] border border-[#A6E3E9] px-1.5 py-0.2 rounded"
+                    title="Total filled positions for this job">
+                    {{ item.jobFilledCount }} Filled
+                  </span>
+                  }
+                </div>
+                @if (item.contractId || item.contract_id) {
+                <p class="text-[10px] font-mono text-[#4E6770]">Contract: {{ item.contractId || item.contract_id }}</p>
+                }
               </div>
             </td>
 
@@ -189,6 +203,9 @@
                 <p class="font-medium text-[#172B32]">
                   Recruiter: <span class="font-semibold">{{ item.recruiterEmail || item.recruiter_email || 'Assigned Recruiter' }}</span>
                 </p>
+                @if (item.recruiterId || item.recruiter_id) {
+                <p class="text-[10px] font-mono text-[#4E6770]">Recruiter ID: {{ item.recruiterId || item.recruiter_id }}</p>
+                }
                 @if (item.companyCcEmail || item.company_cc_email) {
                 <p class="text-[11px] text-[#244653] flex items-center gap-1 font-semibold">
                   <span>🏢 CC:</span>

@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -33,7 +33,9 @@ export class CompanyProfileComponent implements OnInit {
   private apiService = inject(ApiService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
+  isUpgradeRequired = signal<boolean>(false);
   currentTab = signal<'details' | 'persona' | 'invites'>('details');
   isSubmitting = signal<boolean>(false);
   successMessage = signal<string | null>(null);
@@ -119,6 +121,9 @@ export class CompanyProfileComponent implements OnInit {
   resendingEmail: string | null = null;
 
   ngOnInit() {
+    if (this.route.snapshot.queryParams['upgrade_required'] === 'true') {
+      this.isUpgradeRequired.set(true);
+    }
     this.loadUserData();
     this.loadSentInvites();
     this.refreshSubscription();
@@ -338,6 +343,12 @@ export class CompanyProfileComponent implements OnInit {
     }
 
     const user = this.authService.recruiterUser() || {};
+    if (this.isTrialExpired) {
+      invite.status = 'error';
+      invite.errorMessage = 'Trial expired. Please upgrade your subscription to invite team members.';
+      this.isUpgradeRequired.set(true);
+      return;
+    }
     const myEmail = (this.workEmail || user.workEmail || user.work_email || user.email || '').toLowerCase();
     if (emailClean === myEmail) {
       invite.status = 'error';
@@ -379,6 +390,10 @@ export class CompanyProfileComponent implements OnInit {
 
   resendInvite(inv: SentTeamInvite) {
     if (!inv.email) return;
+    if (this.isTrialExpired) {
+      this.isUpgradeRequired.set(true);
+      return;
+    }
     this.resendingEmail = inv.email;
     const user = this.authService.recruiterUser() || {};
     const companyId = user.id || user.company_id || user.companyId || 'COMP-DEFAULT';

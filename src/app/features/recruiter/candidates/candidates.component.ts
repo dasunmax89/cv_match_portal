@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { CandidateDirectoryItem, CandidateAppliedJobSummary } from '../../../core/models/candidate.models';
 
 @Component({
@@ -13,12 +14,21 @@ import { CandidateDirectoryItem, CandidateAppliedJobSummary } from '../../../cor
 })
 export class RecruiterCandidatesComponent implements OnInit {
   private apiService = inject(ApiService);
+  private authService = inject(AuthService);
   private router = inject(Router);
 
   candidates = signal<CandidateDirectoryItem[]>([]);
   isLoading = signal<boolean>(true);
   searchQuery = signal<string>('');
   activeFilter = signal<'all' | 'shortlisted' | 'interview' | 'multiple'>('all');
+
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment() {
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
 
   ngOnInit() {
     this.fetchCandidates();

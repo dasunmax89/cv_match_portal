@@ -1,5 +1,5 @@
 <div class="min-h-screen bg-[#F8FBFA] py-10 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-  <div class="w-full transition-all duration-500" [ngClass]="step() === 2 ? 'max-w-3xl' : 'max-w-xl'">
+  <div class="w-full transition-all duration-500" [ngClass]="step() === 2 ? 'max-w-5xl' : 'max-w-4xl'">
     <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-[#D5EDED]">
 
       <!-- Idle State (Form Steps) -->
@@ -92,7 +92,7 @@
           @if (getJobTitle()) {
             <div class="bg-white px-3.5 py-2 rounded-xl border border-[#D5EDED] shrink-0 text-left sm:text-right">
               <p class="text-[10px] font-bold uppercase tracking-wider text-[#4E6770]">Target Role</p>
-              <p class="text-xs font-bold text-[#244653] truncate max-w-[220px]">{{ getJobTitle() }}</p>
+              <p class="text-xs font-bold text-[#244653] truncate max-w-xs sm:max-w-sm md:max-w-md">{{ getJobTitle() }}</p>
             </div>
           } @else {
             <span
@@ -180,7 +180,7 @@
                 </svg>
               </div>
               <div>
-                <p class="text-sm font-bold text-[#172B32] max-w-xs truncate mx-auto">
+                <p class="text-sm font-bold text-[#172B32] max-w-sm sm:max-w-md truncate mx-auto">
                   {{ selectedFile()?.name }}
                 </p>
                 <p class="text-xs text-[#244653] font-bold mt-0.5">
@@ -330,7 +330,7 @@
         </div>
 
         <!-- Questions List -->
-        <div class="space-y-6 max-h-[500px] overflow-y-auto pr-2">
+        <div class="space-y-6 max-h-[500px] sm:max-h-[580px] overflow-y-auto pr-2">
           @for (q of sjt.questions; track q.id; let idx = $index) {
           <div class="bg-[#F8FBFA] border border-[#D5EDED] rounded-2xl p-5 space-y-4">
             <div class="flex items-start gap-3">
@@ -397,7 +397,7 @@
           </svg>
         </div>
         <h3 class="text-xl font-bold text-[#172B32] mb-2">Analyzing your resume & behavioral check...</h3>
-        <p class="text-[#4E6770] text-xs max-w-sm">Our AI evaluation engine is processing your responses against role
+        <p class="text-[#4E6770] text-xs max-w-md">Our AI evaluation engine is processing your responses against role
           criteria and O*NET benchmarks.</p>
       </div>
       }
@@ -412,7 +412,7 @@
           </svg>
         </div>
         <h3 class="text-2xl font-bold text-[#172B32] mb-2">Application Submitted!</h3>
-        <p class="text-[#4E6770] text-xs sm:text-sm max-w-sm">
+        <p class="text-[#4E6770] text-xs sm:text-sm max-w-md">
           Thank you for applying for <strong class="text-[#172B32]">{{ getJobTitle() || 'this position' }}</strong>. Your resume and behavioral assessment responses have been recorded and sent to the recruiter.
         </p>
         <div class="mt-6 flex flex-wrap gap-3 justify-center">

@@ -37,7 +37,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(finalReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/google')) {
+      if (error.status === 402) {
+        const path = window.location.pathname;
+        if (path.startsWith('/recruiter')) {
+          router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+        }
+      } else if (error.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/google')) {
         const path = window.location.pathname;
         if (path.startsWith('/recruiter') && !path.includes('/login')) {
           localStorage.removeItem('recruiter_user');

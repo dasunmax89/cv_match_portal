@@ -223,9 +223,9 @@
         </div>
       </div>
 
-      <!-- Contract Offer Banner (if offer exists) -->
-      @if (app.offer) {
-        @if (app.offer.status === 'Draft' || app.status === 'Offer Drafting') {
+      <!-- Contract Offer Banner (if offer exists or offered) -->
+      @if (app.offer || isOfferPendingSignature(app)) {
+        @if (app.offer?.status === 'Draft' || app.status === 'Offer Drafting') {
         <div class="p-4 rounded-2xl bg-[#E3FDFD]/50 border border-[#A6E3E9] text-[#244653] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in shadow-2xs">
           <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-base shadow-2xs font-bold shrink-0">📝</span>
@@ -239,71 +239,14 @@
           </span>
         </div>
         }
-        @else if (app.offer.status === 'Offered') {
-        <div class="p-5 rounded-2xl bg-[#CBF1F5]/30 border-2 border-[#71C9CE] shadow-xs space-y-3.5 animate-in fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#71C9CE]/40 pb-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-[#244653] text-[#CBF1F5] flex items-center justify-center text-sm shadow-xs font-black">🎉</span>
-              <div>
-                <h3 class="text-sm font-black text-[#244653] uppercase tracking-wide">Official Employment Contract Offer Available!</h3>
-                <p class="text-xs text-[#4E6770]">Your recruiter has drafted and dispatched your official employment offer.</p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
-              <button (click)="downloadContractPdf(app, $event)" type="button" [disabled]="isDownloadingPdf()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-[#E3FDFD] text-[#244653] font-bold text-xs rounded-xl border border-[#71C9CE] shadow-2xs transition-all cursor-pointer">
-                <svg class="w-4 h-4 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span>Download PDF</span>
-              </button>
-              <button (click)="openOfferModal(app)" type="button"
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-extrabold text-xs rounded-xl shadow-xs transition-all cursor-pointer">
-                <span>Review & E-Sign Offer</span>
-                <span>&rarr;</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div class="bg-white p-3 rounded-xl border border-[#D5EDED] shadow-2xs space-y-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#4E6770]">Annual Base Salary</span>
-              <p class="font-black text-[#244653] text-sm">
-                {{ formatCurrency(app.offer.annual_base_salary, app.offer.currency) }}
-              </p>
-            </div>
-
-            <div class="bg-white p-3 rounded-xl border border-[#D5EDED] shadow-2xs space-y-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#4E6770]">Bonus / Allowances</span>
-              <p class="font-bold text-[#172B32] text-sm">
-                {{ app.offer.bonus_or_allowances ? formatCurrency(app.offer.bonus_or_allowances, app.offer.currency) : 'None' }}
-              </p>
-            </div>
-
-            <div class="bg-white p-3 rounded-xl border border-[#D5EDED] shadow-2xs space-y-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#4E6770]">Agreed Start Date</span>
-              <p class="font-bold text-[#172B32] text-sm">
-                {{ app.offer.start_date ? (app.offer.start_date | date:'mediumDate') : 'To Be Agreed' }}
-              </p>
-            </div>
-
-            <div class="bg-white p-3 rounded-xl border border-[#D5EDED] shadow-2xs space-y-0.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#4E6770]">Contract Engagement</span>
-              <p class="font-bold text-[#172B32] text-sm truncate" [title]="app.offer.contract_type">
-                {{ app.offer.contract_type }}
-              </p>
-            </div>
-          </div>
-        </div>
-        } @else if (app.offer.status === 'Accepted') {
+        @else if (isContractSigned(app)) {
         <div class="p-4 rounded-xl bg-[#CBF1F5] border border-[#71C9CE] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#244653]">
           <div class="flex items-center gap-3">
             <span class="w-7 h-7 rounded-lg bg-[#244653] text-[#CBF1F5] font-black text-xs flex items-center justify-center">✓</span>
             <div>
               <p class="text-xs font-extrabold text-[#244653]">Contract Signed & Executed</p>
               <p class="text-[11px] text-[#244653]/90">
-                You accepted this offer with e-signature: <span class="font-mono font-bold">{{ app.offer.signed_name }}</span> on {{ app.offer.signed_at | date:'mediumDate' }}.
+                You accepted this offer with e-signature: <span class="font-mono font-bold">{{ app.offer?.signed_name || app.offer?.signature_legal_name || app.candidateName }}</span> on {{ (app.offer?.signed_at || app.offer?.updated_at) | date:'mediumDate' }}.
               </p>
             </div>
           </div>
@@ -321,9 +264,52 @@
             </button>
           </div>
         </div>
-        } @else if (app.offer.status === 'Declined') {
+        } @else if (isOfferPendingSignature(app)) {
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-[#244653] to-[#1A343E] border border-[#71C9CE] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-base font-bold shrink-0 shadow-2xs">✍️</span>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="text-xs font-black uppercase tracking-wider text-[#CBF1F5]">Employment Contract Offered — Ready to Sign</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#854D0E]">Action Required</span>
+              </div>
+              <p class="text-xs text-[#E3FDFD]/90">
+                @if (app.offer?.annual_base_salary) {
+                  <span>Offer: <strong class="text-white">{{ formatCurrency(app.offer?.annual_base_salary, app.offer?.currency) }}</strong> / yr</span>
+                  @if (app.offer?.contract_type) {
+                    <span> &bull; {{ app.offer?.contract_type }}</span>
+                  }
+                  @if (app.offer?.start_date) {
+                    <span> &bull; Start: {{ app.offer?.start_date | date:'mediumDate' }}</span>
+                  }
+                } @else {
+                  <span>Your official employment contract is ready for review, compliance upload, and digital e-signature.</span>
+                }
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+            @if (app.offer) {
+              <button (click)="downloadContractPdf(app, $event)" type="button" [disabled]="isDownloadingPdf()"
+                class="inline-flex items-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 text-[#CBF1F5] border border-[#71C9CE]/50 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Download PDF</span>
+              </button>
+            }
+            <button (click)="openOfferModal(app)" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#CBF1F5] hover:bg-white text-[#244653] rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              <span>Review &amp; Sign Contract</span>
+            </button>
+          </div>
+        </div>
+        } @else if (app.offer?.status === 'Declined') {
         <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-          <span>Contract offer was declined on {{ app.offer.declined_at | date:'mediumDate' }}.</span>
+          <span>Contract offer was declined on {{ app.offer?.declined_at | date:'mediumDate' }}.</span>
           <button (click)="openOfferModal(app)" type="button" class="text-slate-700 hover:text-slate-900 font-semibold underline text-xs cursor-pointer">
             Review History
           </button>
@@ -511,15 +497,127 @@
             </div>
           }
 
+          <!-- Contract Offer & Digital Signature Section (inside Job Details) -->
+          @if (job.offer || isOfferPendingSignature(job)) {
+            @if (isOfferPendingSignature(job)) {
+              <div class="p-5 rounded-2xl bg-gradient-to-r from-[#244653] to-[#1A343E] border border-[#71C9CE] text-white space-y-4 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-[#CBF1F5] text-[#244653] flex items-center justify-center text-sm font-bold shrink-0">✍️</span>
+                    <div>
+                      <h3 class="text-xs font-black uppercase tracking-wider text-[#CBF1F5]">Employment Contract Offered</h3>
+                      <p class="text-[11px] text-[#E3FDFD]/80">Review your official offer terms and complete your digital e-signature.</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF9C3] text-[#854D0E] self-start sm:self-auto shrink-0">
+                    Pending Signature
+                  </span>
+                </div>
+
+                @if (job.offer) {
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-white/10 p-3 rounded-xl border border-white/15">
+                      <span class="text-[10px] font-bold uppercase text-[#CBF1F5]/80 block">Annual Base Salary</span>
+                      <span class="text-sm font-black text-white mt-0.5 block">
+                        {{ formatCurrency(job.offer.annual_base_salary, job.offer.currency) }}
+                      </span>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-xl border border-white/15">
+                      <span class="text-[10px] font-bold uppercase text-[#CBF1F5]/80 block">Contract Type</span>
+                      <span class="text-xs font-bold text-white mt-0.5 block">
+                        {{ job.offer.contract_type || 'Full-Time Permanent' }}
+                      </span>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-xl border border-white/15">
+                      <span class="text-[10px] font-bold uppercase text-[#CBF1F5]/80 block">Start Date</span>
+                      <span class="text-xs font-bold text-white mt-0.5 block">
+                        {{ job.offer.start_date ? (job.offer.start_date | date:'mediumDate') : 'Pending' }}
+                      </span>
+                    </div>
+                    <div class="bg-white/10 p-3 rounded-xl border border-white/15">
+                      <span class="text-[10px] font-bold uppercase text-[#CBF1F5]/80 block">Probation</span>
+                      <span class="text-xs font-bold text-white mt-0.5 block">
+                        {{ job.offer.probation_period_months ? job.offer.probation_period_months + ' Months' : 'None' }}
+                      </span>
+                    </div>
+                  </div>
+                }
+
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                  @if (job.offer) {
+                    <button (click)="downloadContractPdf(job, $event)" type="button" [disabled]="isDownloadingPdf()"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-[#CBF1F5] border border-[#71C9CE]/50 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                      </svg>
+                      <span>Download Contract PDF</span>
+                    </button>
+                  }
+                  <button (click)="openOfferModal(job)" type="button"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#CBF1F5] hover:bg-white text-[#244653] rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                    <span>Review &amp; Digitally Sign Contract</span>
+                  </button>
+                </div>
+              </div>
+            } @else if (isContractSigned(job)) {
+              <div class="p-4 rounded-2xl bg-[#CBF1F5] border border-[#71C9CE] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#244653]">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-[#244653] text-[#CBF1F5] font-black text-xs flex items-center justify-center shrink-0">✓</span>
+                  <div>
+                    <p class="text-xs font-extrabold">Contract Signed &amp; Executed</p>
+                    <p class="text-[11px] text-[#244653]/90">
+                      Signed as <span class="font-mono font-bold">{{ job.offer?.signed_name || job.offer?.signature_legal_name || job.candidateName }}</span>
+                      on {{ (job.offer?.signed_at || job.offer?.updated_at) | date:'mediumDate' }}.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button (click)="downloadContractPdf(job, $event)" type="button" [disabled]="isDownloadingPdf()"
+                    class="px-3 py-1.5 bg-[#244653] hover:bg-[#1A343E] text-[#CBF1F5] rounded-lg text-xs font-bold transition-all cursor-pointer">
+                    Download Signed PDF
+                  </button>
+                  <button (click)="openOfferModal(job)" type="button"
+                    class="px-3 py-1.5 bg-white hover:bg-[#F8FBFA] text-[#244653] border border-[#71C9CE] rounded-lg text-xs font-bold transition-all cursor-pointer">
+                    View Executed Terms
+                  </button>
+                </div>
+              </div>
+            } @else if (job.offer?.status === 'Draft' || job.status === 'Offer Drafting') {
+              <div class="p-4 rounded-2xl bg-[#E3FDFD]/60 border border-[#A6E3E9] text-xs text-[#244653] flex items-center justify-between gap-3">
+                <span>Your employment contract offer is currently being drafted by the hiring team.</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#A6E3E9] font-bold text-[11px] shrink-0">Drafting Phase</span>
+              </div>
+            } @else if (job.offer?.status === 'Declined') {
+              <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                <span>Contract offer was declined on {{ job.offer?.declined_at | date:'mediumDate' }}.</span>
+                <button (click)="openOfferModal(job)" type="button" class="text-slate-700 hover:text-slate-900 font-semibold underline text-xs cursor-pointer">
+                  Review History
+                </button>
+              </div>
+            }
+          }
+
           <div class="p-3.5 rounded-xl bg-[#F8FBFA] border border-[#D5EDED] text-xs flex justify-between items-center">
             <span class="text-[#4E6770]">Application Status:</span>
-            <span class="font-bold" [ngClass]="getStatusBadgeClass(job.status, !!job.interview?.scheduled_at)">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" [ngClass]="getStatusBadgeClass(job.status, !!job.interview?.scheduled_at, job.offer)">
               {{ getStatusLabel(job) }}
             </span>
           </div>
         </div>
 
-        <div class="p-4 border-t border-[#D5EDED] bg-white flex justify-end">
+        <div class="p-4 border-t border-[#D5EDED] bg-white flex items-center justify-end gap-2.5">
+          @if (isOfferPendingSignature(job)) {
+            <button (click)="openOfferModal(job)" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#244653] hover:bg-[#1A343E] text-[#CBF1F5] font-bold text-xs transition-colors cursor-pointer shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+              <span>Review &amp; Sign Contract</span>
+            </button>
+          }
           <button (click)="closeJobModal()" class="px-4 py-2 rounded-xl bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] font-semibold text-xs border border-[#D5EDED] transition-colors cursor-pointer">
             Close
           </button>
@@ -549,8 +647,8 @@
                 <h2 class="text-xl font-extrabold text-[#172B32]">Employment Contract Offer</h2>
                 @if (offerApp.offer) {
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                  [ngClass]="offerApp.offer.status === 'Accepted' ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (offerApp.offer.status === 'Declined' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-[#FEF9C3] text-[#854D0E] border-[#FEF08A]')">
-                  {{ offerApp.offer.status === 'Accepted' ? '✓ Accepted & Signed' : (offerApp.offer.status === 'Declined' ? '✕ Declined' : 'Pending Signature') }}
+                  [ngClass]="isContractSigned(offerApp) ? 'bg-[#CBF1F5] text-[#244653] border-[#71C9CE]' : (offerApp.offer.status === 'Declined' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-[#FEF9C3] text-[#854D0E] border-[#FEF08A]')">
+                  {{ isContractSigned(offerApp) ? '✓ Accepted & Signed' : (offerApp.offer.status === 'Declined' ? '✕ Declined' : 'Pending Signature') }}
                 </span>
                 }
               </div>
@@ -672,7 +770,7 @@
           }
 
           <!-- If already accepted -->
-          @if (offerApp.offer?.status === 'Accepted') {
+          @if (isContractSigned(offerApp)) {
           <div class="p-5 rounded-2xl bg-[#CBF1F5] border border-[#71C9CE] space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="flex items-center gap-2">
@@ -690,9 +788,9 @@
             <p class="text-xs text-[#244653] leading-relaxed">
               Signed by electronic signature:
               <span class="font-mono bg-white px-2 py-0.5 rounded border border-[#71C9CE] font-bold ml-1 text-[#244653]">
-                {{ offerApp.offer?.signed_name }}
+                {{ offerApp.offer?.signed_name || offerApp.offer?.signature_legal_name || offerApp.candidateName }}
               </span>
-              on {{ offerApp.offer?.signed_at ? (offerApp.offer?.signed_at | date:'medium') : 'Recently' }}.
+              on {{ (offerApp.offer?.signed_at || offerApp.offer?.updated_at) ? ((offerApp.offer?.signed_at || offerApp.offer?.updated_at) | date:'medium') : 'Recently' }}.
             </p>
 
             <!-- Verified Compliance Documents Section (With Direct Upload Facilitation) -->
@@ -828,7 +926,7 @@
           }
 
           <!-- Compliance Document Uploads (When Offered) -->
-          @if (offerApp.offer?.status === 'Offered') {
+          @if (!isContractSigned(offerApp) && offerApp.offer?.status !== 'Declined') {
           <div class="p-5 rounded-2xl bg-[#F8FBFA] border border-[#D5EDED] space-y-4">
             <div class="border-b border-[#D5EDED] pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
               <div>
@@ -965,7 +1063,7 @@
           }
 
           <!-- E-Signature Section (if Offered) -->
-          @if (offerApp.offer?.status === 'Offered') {
+          @if (!isContractSigned(offerApp) && offerApp.offer?.status !== 'Declined') {
           <div class="p-5 rounded-2xl bg-[#E3FDFD]/50 border border-[#71C9CE] space-y-4">
             <div class="border-b border-[#A6E3E9] pb-2">
               <h4 class="text-xs font-black uppercase tracking-wider text-[#244653]">Electronic Acceptance & Signature</h4>
@@ -1023,7 +1121,7 @@
             Close
           </button>
 
-          @if (offerApp.offer?.status === 'Offered') {
+          @if (!isContractSigned(offerApp) && offerApp.offer?.status !== 'Declined') {
           <div class="flex items-center gap-2.5">
             @if (!showDeclinePrompt()) {
             <button (click)="showDeclinePrompt.set(true)" type="button" [disabled]="isOfferSubmitting()"

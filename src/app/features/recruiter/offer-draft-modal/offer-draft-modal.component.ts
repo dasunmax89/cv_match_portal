@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, inject, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { 
@@ -18,7 +19,17 @@ import {
 })
 export class OfferDraftModalComponent implements OnChanges {
   private apiService = inject(ApiService);
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
+  private router = inject(Router);
+
+  get isTrialExpired(): boolean {
+    return this.authService.isTrialExpired();
+  }
+
+  openUpgradePayment(): void {
+    this.handleClose();
+    this.router.navigate(['/recruiter/profile'], { queryParams: { upgrade_required: 'true' } });
+  }
 
   @Input({ required: true }) jobId!: string;
   @Input({ required: true }) matchId!: string;
@@ -56,6 +67,11 @@ export class OfferDraftModalComponent implements OnChanges {
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
   isDownloadingPdf = signal<boolean>(false);
+
+  // Financial & Contract State
+  isContractSigned = computed<boolean>(() => {
+    return this.existingOffer?.status === 'Accepted' || !!this.existingOffer?.signed_by_candidate;
+  });
 
   // Live Commission Calculation
   offerCommissionAmount = computed(() => {
@@ -163,6 +179,14 @@ export class OfferDraftModalComponent implements OnChanges {
   }
 
   saveDraft(): void {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
+    if (this.isContractSigned()) {
+      this.errorMessage.set('Contract has already been signed by the candidate and cannot be modified.');
+      return;
+    }
     if (!this.validateForm()) return;
 
     this.isSubmitting.set(true);
@@ -207,6 +231,14 @@ export class OfferDraftModalComponent implements OnChanges {
   }
 
   dispatchOffer(): void {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
+    if (this.isContractSigned()) {
+      this.errorMessage.set('Contract has already been signed by the candidate and cannot be re-dispatched.');
+      return;
+    }
     if (!this.validateForm()) return;
 
     this.isSubmitting.set(true);
@@ -256,6 +288,10 @@ export class OfferDraftModalComponent implements OnChanges {
   }
 
   downloadContractPdf(): void {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
     if (!this.jobId || !this.matchId) return;
 
     this.isDownloadingPdf.set(true);

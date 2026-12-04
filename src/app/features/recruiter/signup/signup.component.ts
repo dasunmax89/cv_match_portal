@@ -59,6 +59,7 @@ export class SignupComponent {
   otpError = '';
   otpSuccessMsg = '';
   isVerifyingOtp = false;
+  isResendingOtp = false;
   pendingUser: any = null;
 
   industries: string[] = [
@@ -473,14 +474,17 @@ export class SignupComponent {
   onResendOtp() {
     this.otpError = '';
     this.otpSuccessMsg = '';
+    this.isResendingOtp = true;
     this.apiService.resendOtp(this.otpEmail).subscribe({
       next: (res) => {
+        this.isResendingOtp = false;
         this.otpSuccessMsg = `A new verification code has been sent to ${this.otpEmail}.`;
         if (res?.otp_code) {
           this.otpCode = res.otp_code;
         }
       },
       error: (err) => {
+        this.isResendingOtp = false;
         this.otpError = err?.error?.detail || 'Failed to resend verification code.';
       }
     });

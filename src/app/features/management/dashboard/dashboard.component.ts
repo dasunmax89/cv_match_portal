@@ -34,6 +34,7 @@ export class Dashboard implements OnInit {
 
   isLoading = true;
   isProvisioning = false;
+  updatingStatusId: string | null = null;
 
   // Provisioning Modal State
   showProvisionModal = false;
@@ -83,8 +84,10 @@ export class Dashboard implements OnInit {
 
   toggleStatus(acc: RecruiterAccount) {
     const newStatus = acc.status === 'Active' ? 'Suspended' : 'Active';
+    this.updatingStatusId = acc.id;
     this.apiService.updateRecruiterStatus(acc.id, newStatus).subscribe({
       next: (updated) => {
+        this.updatingStatusId = null;
         if (updated) {
           acc.status = updated.status;
         } else {
@@ -92,6 +95,7 @@ export class Dashboard implements OnInit {
         }
       },
       error: (err) => {
+        this.updatingStatusId = null;
         alert(err?.error?.detail || 'Failed to update recruiter status.');
       }
     });
