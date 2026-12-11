@@ -97,9 +97,17 @@ export interface InterviewResult {
   evaluated_at?: string;
 }
 
+export interface InterviewerInvitee {
+  email: string;
+  first_name?: string | null;
+  last_name?: string | null;
+}
+
 export interface InviteeEvaluation {
   id: string;
   email: string;
+  first_name?: string | null;
+  last_name?: string | null;
   token?: string;
   secret_code?: string;
   status: 'pending' | 'given' | 'not opt in' | 'declined' | string;
@@ -119,6 +127,7 @@ export interface InterviewDetails {
   end_time?: string;
   duration_minutes?: number;
   interviewers?: string[];
+  interviewer_details?: InterviewerInvitee[];
   location?: string;
   custom_message?: string;
   updated_at?: string;
@@ -191,6 +200,7 @@ export interface ContractOffer {
   signed_by_candidate: boolean;
   signed_at?: string;
   signature_legal_name?: string;
+  signature_image?: string;
   signed_name?: string;
   decline_reason?: string;
   declined_at?: string;
@@ -223,6 +233,7 @@ export interface CreateOfferRequest {
 export interface SignOfferRequest {
   legal_name?: string;
   signed_name?: string;
+  signature_image?: string;
   confirmed_start_date?: string;
   candidate_email?: string;
   passport_url?: string;
@@ -283,6 +294,7 @@ export interface PlacementOverviewItem {
   signed_at?: string;
   signatureLegalName?: string;
   signature_legal_name?: string;
+  signature_image?: string;
   signed_name?: string;
   commissionRatePercent: number;
   commission_rate_percent?: number;
@@ -337,6 +349,7 @@ export interface ContractItem {
   signed_at?: string;
   signatureLegalName?: string;
   signature_legal_name?: string;
+  signature_image?: string;
   signed_name?: string;
   commissionAmount?: number;
   commission_amount?: number;
@@ -542,6 +555,8 @@ export interface InviteeFeedbackInfoResponse {
   company_name?: string;
   scheduled_at?: string;
   invitee_email: string;
+  invitee_first_name?: string | null;
+  invitee_last_name?: string | null;
   status: 'pending' | 'given' | 'not opt in';
   evaluation?: {
     rating?: number;

@@ -247,6 +247,17 @@ export class ApiService {
     );
   }
 
+  removeInviteeFromInterview(
+    jobId: string,
+    matchId: string,
+    inviteeEmail: string
+  ): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}/recruiter/jobs/${jobId}/matches/${matchId}/remove-invitee`,
+      { invitee_email: inviteeEmail }
+    );
+  }
+
   getInviteeFeedbackInfo(token: string): Observable<InviteeFeedbackInfoResponse> {
     return this.http.get<InviteeFeedbackInfoResponse>(
       `${this.baseUrl}/interviews/feedback/${encodeURIComponent(token)}`
@@ -348,6 +359,7 @@ export class ApiService {
       end_time?: string;
       duration_minutes?: number;
       interviewers?: string[];
+      interviewer_details?: { email: string; first_name?: string | null; last_name?: string | null }[];
       location?: string;
       custom_message?: string;
     },
@@ -361,6 +373,7 @@ export class ApiService {
       if (interviewSchedule.end_time) payload.end_time = interviewSchedule.end_time;
       if (interviewSchedule.duration_minutes !== undefined && interviewSchedule.duration_minutes !== null) payload.duration_minutes = interviewSchedule.duration_minutes;
       if (interviewSchedule.interviewers && interviewSchedule.interviewers.length) payload.interviewers = interviewSchedule.interviewers;
+      if (interviewSchedule.interviewer_details && interviewSchedule.interviewer_details.length) payload.interviewer_details = interviewSchedule.interviewer_details;
       if (interviewSchedule.location) payload.location = interviewSchedule.location;
       if (interviewSchedule.custom_message) payload.custom_message = interviewSchedule.custom_message;
     }

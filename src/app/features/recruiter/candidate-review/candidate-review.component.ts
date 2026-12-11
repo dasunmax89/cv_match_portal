@@ -121,8 +121,11 @@ export class CandidateReviewComponent implements OnInit {
   interviewStartTime = signal<string>('10:00');
   interviewEndTime = signal<string>('11:00');
   interviewDurationMinutes = signal<number>(60);
+  interviewerFirstName = signal<string>('');
+  interviewerLastName = signal<string>('');
   interviewerInput = signal<string>('');
   interviewerEmails = signal<string[]>([]);
+  interviewerInvitees = signal<{ email: string; first_name?: string | null; last_name?: string | null }[]>([]);
   interviewerEmailError = signal<string | null>(null);
   interviewLocation = signal<string>('');
   interviewCustomMessage = signal<string>('');
@@ -458,31 +461,43 @@ export class CandidateReviewComponent implements OnInit {
 
   addInterviewerEmail() {
     const raw = this.interviewerInput().trim().toLowerCase();
+    const firstName = this.interviewerFirstName().trim() || null;
+    const lastName = this.interviewerLastName().trim() || null;
     this.interviewerEmailError.set(null);
     if (!raw) return;
 
     const parts = raw.split(/[,;\s]+/).filter(Boolean);
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const current = [...this.interviewerEmails()];
+    const currentEmails = [...this.interviewerEmails()];
+    const currentInvitees = [...this.interviewerInvitees()];
 
     for (const email of parts) {
       if (!emailRegex.test(email)) {
         this.interviewerEmailError.set(`"${email}" is not a valid email address.`);
         return;
       }
-      if (current.includes(email)) {
+      if (currentEmails.includes(email)) {
         this.interviewerEmailError.set(`"${email}" has already been added.`);
         return;
       }
-      current.push(email);
+      currentEmails.push(email);
+      currentInvitees.push({
+        email,
+        first_name: parts.length === 1 ? firstName : null,
+        last_name: parts.length === 1 ? lastName : null,
+      });
     }
 
-    this.interviewerEmails.set(current);
+    this.interviewerEmails.set(currentEmails);
+    this.interviewerInvitees.set(currentInvitees);
     this.interviewerInput.set('');
+    this.interviewerFirstName.set('');
+    this.interviewerLastName.set('');
   }
 
   removeInterviewerEmail(emailToRemove: string) {
     this.interviewerEmails.update(list => list.filter(e => e !== emailToRemove));
+    this.interviewerInvitees.update(list => list.filter(i => i.email !== emailToRemove));
     this.interviewerEmailError.set(null);
   }
 
@@ -520,7 +535,16 @@ export class CandidateReviewComponent implements OnInit {
     this.interviewLocation.set(existing?.location || '');
     this.interviewCustomMessage.set(existing?.custom_message || '');
     this.interviewerEmails.set(existing?.interviewers ? [...existing.interviewers] : []);
+    if (existing?.interviewer_details?.length) {
+      this.interviewerInvitees.set(existing.interviewer_details.map(d => ({ ...d })));
+    } else if (existing?.interviewers?.length) {
+      this.interviewerInvitees.set(existing.interviewers.map(email => ({ email, first_name: null, last_name: null })));
+    } else {
+      this.interviewerInvitees.set([]);
+    }
     this.interviewerInput.set('');
+    this.interviewerFirstName.set('');
+    this.interviewerLastName.set('');
     this.interviewerEmailError.set(null);
     this.scheduleError.set(null);
     this.scheduleSuccessMessage.set(null);
@@ -608,6 +632,7 @@ export class CandidateReviewComponent implements OnInit {
         end_time: endTimeVal,
         duration_minutes: durationMin,
         interviewers: interviewersList,
+        interviewer_details: this.interviewerInvitees(),
         location: locVal,
         custom_message: customMsg || undefined
       },

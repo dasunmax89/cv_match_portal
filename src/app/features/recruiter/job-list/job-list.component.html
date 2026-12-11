@@ -21,13 +21,15 @@
     </div>
 
     <div class="flex items-center space-x-3">
+      <button (click)="fetchJobs()" type="button" [disabled]="isLoading()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-sm transition-colors shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0">
+        <app-icon name="refresh" [className]="isLoading() ? 'w-4 h-4 animate-spin' : 'w-4 h-4'" />
+        <span>Refresh</span>
+      </button>
       <a routerLink="/recruiter/candidates"
-        class="inline-flex items-center justify-center px-4 py-2.5 bg-white hover:bg-[#F8FBFA] text-[#172B32] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-sm transition-colors shadow-2xs">
-        <svg class="w-4 h-4 mr-1.5 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-        Candidates Directory
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white hover:bg-[#F8FBFA] text-[#172B32] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-sm transition-colors shadow-2xs whitespace-nowrap shrink-0">
+        <app-icon name="candidates-directory" className="w-4 h-4" />
+        <span>Candidates Directory</span>
       </a>
       @if (isTrialExpired) {
         <button (click)="createNewJob()"
@@ -40,11 +42,9 @@
         </button>
       } @else {
         <button (click)="createNewJob()"
-          class="inline-flex items-center justify-center px-5 py-2.5 bg-[#244653] hover:bg-[#1B353F] text-white font-semibold rounded-xl shadow-xs transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE]">
-          <svg class="w-5 h-5 mr-2 text-[#71C9CE]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-          </svg>
-          Post New Job
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-[#244653] hover:bg-[#1B353F] text-white text-sm font-semibold border border-transparent rounded-xl shadow-xs transition-all duration-200 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#71C9CE] whitespace-nowrap shrink-0">
+          <app-icon name="post-new-job" className="w-4 h-4" />
+          <span>Post New Job</span>
         </button>
       }
     </div>

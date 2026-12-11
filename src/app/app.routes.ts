@@ -6,6 +6,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public/home/home.component').then(m => m.HomeComponent)
   },
   {
+    path: 'jobs/:jobId',
+    loadComponent: () => import('./features/public/job-public-detail/job-public-detail.component').then(m => m.JobPublicDetailComponent)
+  },
+  {
     path: 'public',
     loadChildren: () => import('./features/public/public.routes').then(m => m.publicRoutes)
   },

@@ -63,6 +63,11 @@
               {{ jobData.title || jobData.criteria?.title }}
             </h1>
           </div>
+          <app-share-job
+            [jobId]="jobData.id"
+            [jobTitle]="jobData.title || jobData.criteria?.title || 'Job Opportunity'"
+            [companyName]="jobData.criteria?.company_name || ''"
+          ></app-share-job>
 
           <div class="text-xs text-[#4E6770] font-medium">
             Created {{ jobData.createdAt | date:'mediumDate' }}

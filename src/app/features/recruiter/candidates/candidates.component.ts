@@ -14,6 +14,7 @@ import { CandidateDirectoryItem, CandidateAppliedJobSummary } from '../../../cor
   templateUrl: './candidates.component.html'
 })
 export class RecruiterCandidatesComponent implements OnInit {
+
   private apiService = inject(ApiService);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -118,5 +119,13 @@ export class RecruiterCandidatesComponent implements OnInit {
     } catch {
       return dateStr;
     }
+  }
+
+  createNewJob() {
+    if (this.isTrialExpired) {
+      this.openUpgradePayment();
+      return;
+    }
+    this.router.navigate(['/recruiter/create']);
   }
 }

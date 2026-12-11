@@ -1200,6 +1200,22 @@
               </div>
 
               <!-- Input and Add Button -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  [ngModel]="interviewerFirstName()"
+                  (ngModelChange)="interviewerFirstName.set($event)"
+                  placeholder="First name (optional)"
+                  class="w-full px-3.5 py-2 bg-white border border-[#D5EDED] rounded-xl text-sm font-medium text-[#172B32] placeholder-[#4E6770]/60 focus:outline-none focus:ring-2 focus:ring-[#71C9CE] focus:border-transparent transition-all shadow-2xs"
+                />
+                <input
+                  type="text"
+                  [ngModel]="interviewerLastName()"
+                  (ngModelChange)="interviewerLastName.set($event)"
+                  placeholder="Last name (optional)"
+                  class="w-full px-3.5 py-2 bg-white border border-[#D5EDED] rounded-xl text-sm font-medium text-[#172B32] placeholder-[#4E6770]/60 focus:outline-none focus:ring-2 focus:ring-[#71C9CE] focus:border-transparent transition-all shadow-2xs"
+                />
+              </div>
               <div class="flex gap-2">
                 <div class="relative flex-grow">
                   <input 
@@ -1233,17 +1249,22 @@
               }
 
               <!-- Interviewer Chips List -->
-              @if (interviewerEmails().length) {
+              @if (interviewerInvitees().length) {
                 <div class="flex flex-wrap gap-2 pt-1">
-                  @for (inv of interviewerEmails(); track inv) {
+                  @for (inv of interviewerInvitees(); track inv.email) {
                     <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#A6E3E9] text-[#244653] rounded-lg text-xs font-semibold shadow-2xs">
                       <span class="w-4 h-4 rounded-full bg-[#E3FDFD] text-[#244653] flex items-center justify-center text-[10px] font-bold">
-                        {{ inv[0].toUpperCase() }}
+                        {{ (inv.first_name || inv.email)[0].toUpperCase() }}
                       </span>
-                      <span>{{ inv }}</span>
+                      @if (inv.first_name || inv.last_name) {
+                        <span>{{ inv.first_name }} {{ inv.last_name }}</span>
+                        <span class="text-[#4E6770] font-normal">({{ inv.email }})</span>
+                      } @else {
+                        <span>{{ inv.email }}</span>
+                      }
                       <button 
                         type="button" 
-                        (click)="removeInterviewerEmail(inv)"
+                        (click)="removeInterviewerEmail(inv.email)"
                         class="p-0.5 text-[#4E6770] hover:text-rose-600 transition-colors ml-0.5 cursor-pointer"
                         title="Remove interviewer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

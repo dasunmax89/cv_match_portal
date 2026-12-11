@@ -33,6 +33,8 @@ export class CandidateAppliedJobsComponent implements OnInit {
   // Contract Offer Review & E-Signature State
   selectedOfferForModal = signal<CandidateApplication | null>(null);
   legalSignatureName = signal<string>('');
+  signatureImageDataUrl = signal<string | null>(null);
+  isProcessingSignature = signal<boolean>(false);
   agreeToOfferTerms = signal<boolean>(false);
   declineReason = signal<string>('');
   showDeclinePrompt = signal<boolean>(false);
@@ -180,6 +182,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
     const user = this.authService.candidateUser();
     const candidateName = user?.name || user?.candidateName || '';
     this.legalSignatureName.set(app.offer?.signed_name || candidateName);
+    this.signatureImageDataUrl.set(app.offer?.signature_image || null);
   }
 
   closeOfferModal() {
@@ -189,6 +192,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
     this.showDeclinePrompt.set(false);
     this.passportUploadError.set(null);
     this.tinUploadError.set(null);
+    this.signatureImageDataUrl.set(null);
   }
 
   validateDocFile(file: File): string | null {
@@ -365,6 +369,80 @@ export class CandidateAppliedJobsComponent implements OnInit {
     });
   }
 
+  onSignatureFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.offerActionError.set('Please select a valid image file (PNG, JPG, etc.) for your signature.');
+      return;
+    }
+
+    this.isProcessingSignature.set(true);
+    this.offerActionError.set(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 400;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          this.isProcessingSignature.set(false);
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        const imageData = ctx.getImageData(0, 0, width, height);
+        const data = imageData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          if (a < 50 || luminance > 180) {
+            data[i + 3] = 0;
+          } else {
+            data[i] = 23;
+            data[i + 1] = 43;
+            data[i + 2] = 50;
+            data[i + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(imageData, 0, 0);
+        this.signatureImageDataUrl.set(canvas.toDataURL('image/png'));
+        this.isProcessingSignature.set(false);
+      };
+      img.onerror = () => {
+        this.isProcessingSignature.set(false);
+        this.offerActionError.set('Could not load the selected signature image.');
+      };
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => {
+      this.isProcessingSignature.set(false);
+      this.offerActionError.set('Failed to read the signature image file.');
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  removeSignatureImage() {
+    this.signatureImageDataUrl.set(null);
+  }
+
   submitSignOffer() {
     const app = this.selectedOfferForModal();
     if (!app || !app.id) return;
@@ -389,6 +467,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
     const payload: SignOfferRequest = {
       legal_name: signature,
       signed_name: signature,
+      signature_image: this.signatureImageDataUrl() || undefined,
       candidate_email: candidateEmail,
       passport_url: this.passportFileUrl() || undefined,
       passport_filename: this.passportFileName() || undefined,
@@ -411,6 +490,7 @@ export class CandidateAppliedJobsComponent implements OnInit {
           signed_by_candidate: true,
           signature_legal_name: rawOffer.signature_legal_name || signature,
           signed_name: rawOffer.signed_name || rawOffer.signature_legal_name || signature,
+          signature_image: rawOffer.signature_image || this.signatureImageDataUrl() || undefined,
           signed_at: rawOffer.signed_at || new Date().toISOString()
         };
 

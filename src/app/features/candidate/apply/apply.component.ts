@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PublicSJTAssessment, CandidateAnswer, JobResponse } from '../../../core/models/candidate.models';
+import { ShareJobComponent } from '../../../shared/components/share-job/share-job.component';
 
 @Component({
   selector: 'app-apply',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ShareJobComponent],
   templateUrl: './apply.component.html'
 })
 export class ApplyComponent implements OnInit {

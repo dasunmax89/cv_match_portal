@@ -18,17 +18,25 @@
     </div>
 
     <div class="flex items-center space-x-2.5">
-      <button (click)="expandAll()" type="button"
-        class="px-3.5 py-2 bg-white hover:bg-[#F8FBFA] text-[#244653] border border-[#D5EDED] rounded-xl text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
-        Expand All
+      <button (click)="fetchOverview()" type="button" [disabled]="isLoading()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-sm transition-colors shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0">
+        <app-icon name="refresh" [className]="isLoading() ? 'w-4 h-4 animate-spin' : 'w-4 h-4'" />
+        <span>Refresh</span>
       </button>
-      <button (click)="collapseAll()" type="button"
-        class="px-3.5 py-2 bg-white hover:bg-[#F8FBFA] text-[#244653] border border-[#D5EDED] rounded-xl text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
-        Collapse All
+      <button (click)="toggleExpandCollapseAll()" type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white hover:bg-[#F8FBFA] text-[#244653] border border-[#D5EDED] hover:border-[#71C9CE] rounded-xl text-sm font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0">
+        @if (areAllExpanded()) {
+          <app-icon name="collapse-all" className="w-4 h-4" />
+          <span>Collapse All</span>
+        } @else {
+          <app-icon name="expand-all" className="w-4 h-4" />
+          <span>Expand All</span>
+        }
       </button>
       <a routerLink="/recruiter/candidates"
-        class="inline-flex items-center justify-center px-4 py-2 bg-[#244653] hover:bg-[#1A343E] text-white font-semibold rounded-xl text-xs shadow-xs transition-all">
-        Candidates Directory
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-semibold border border-transparent rounded-xl text-sm shadow-xs transition-all whitespace-nowrap shrink-0">
+        <app-icon name="candidates-directory" className="w-4 h-4" />
+        <span>Candidates Directory</span>
       </a>
     </div>
   </div>
@@ -574,6 +582,12 @@
       </div>
 
       <div class="flex items-center space-x-2">
+        <button (click)="fetchOverview()" type="button" [disabled]="isLoading()"
+          title="Refresh interview evaluation"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-xs transition-colors shadow-2xs cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0">
+          <app-icon name="refresh" [className]="isLoading() ? 'w-3.5 h-3.5 animate-spin' : 'w-3.5 h-3.5'" />
+          <span>Refresh</span>
+        </button>
         <button (click)="openOfferDrawer(interview, $event)" type="button" [disabled]="!canOfferContract(interview)"
           [ngClass]="!canOfferContract(interview) ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : 'bg-[#CBF1F5] hover:bg-[#A6E3E9] text-[#244653] border-[#71C9CE] cursor-pointer shadow-2xs'"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 border rounded-xl text-xs font-bold transition-all"
@@ -744,6 +758,16 @@
           </div>
 
           <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+            <button
+              type="button"
+              (click)="fetchOverview()"
+              [disabled]="isLoading()"
+              title="Refresh panel evaluations"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F8FBFA] hover:bg-[#E3FDFD] border border-[#D5EDED] hover:border-[#71C9CE] text-[#244653] text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <app-icon name="refresh" [className]="isLoading() ? 'w-3.5 h-3.5 animate-spin' : 'w-3.5 h-3.5'" />
+              <span>Refresh</span>
+            </button>
             @if (panelConsensus().givenCount > 0) {
             <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
               {{ panelConsensus().givenCount }} Given
@@ -825,16 +849,21 @@
               <div class="flex items-center space-x-2.5">
                 <div
                   class="w-7 h-7 rounded-lg bg-[#244653] text-[#CBF1F5] font-black text-[10px] flex items-center justify-center">
-                  {{ getInitials(inv.email) }}
+                  {{ getInitials((inv.first_name || inv.last_name) ? ((inv.first_name || '') + ' ' + (inv.last_name || '')).trim() : inv.email) }}
                 </div>
                 <div>
-                  <span class="text-xs font-bold text-[#172B32] block">{{ inv.email }}</span>
-                  <span class="text-[10px] text-[#4E6770]">Panel Interviewer</span>
+                  @if (inv.first_name || inv.last_name) {
+                    <span class="text-xs font-bold text-[#172B32] block">{{ inv.first_name }} {{ inv.last_name }}</span>
+                    <span class="text-[10px] text-[#4E6770] block">{{ inv.email }}</span>
+                  } @else {
+                    <span class="text-xs font-bold text-[#172B32] block">{{ inv.email }}</span>
+                    <span class="text-[10px] text-[#4E6770]">Panel Interviewer</span>
+                  }
                 </div>
               </div>
 
-              <!-- Feedback Status Badge: pending, given, not opt in -->
-              <div>
+              <!-- Feedback Status Badge & Actions -->
+              <div class="flex items-center gap-2">
                 @if (inv.status === 'given') {
                 <span
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -866,6 +895,17 @@
                   </button>
                 </div>
                 }
+                <button
+                  type="button"
+                  (click)="removeInvitee(inv.email, $event)"
+                  [disabled]="removingInviteeEmail() === inv.email"
+                  title="Remove invitee from panel"
+                  class="p-1 text-[#4E6770] hover:text-rose-600 rounded-md hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
             </div>
 

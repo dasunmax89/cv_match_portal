@@ -40,6 +40,15 @@
                   <span class="text-[#CBF1F5]">{{ job()!.company_name }}</span>
                 }
               </p>
+              @if (jobId()) {
+                <div class="pt-2">
+                  <app-share-job
+                    [jobId]="jobId()"
+                    [jobTitle]="getJobTitle() || 'Job Opportunity'"
+                    [companyName]="job()?.company_name || ''"
+                  ></app-share-job>
+                </div>
+              }
             </div>
           </div>
 

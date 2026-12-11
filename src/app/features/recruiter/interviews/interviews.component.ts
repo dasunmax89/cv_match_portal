@@ -230,6 +230,43 @@ export class RecruiterInterviewsComponent implements OnInit {
     });
   }
 
+  removingInviteeEmail = signal<string | null>(null);
+
+  removeInvitee(email: string, event?: MouseEvent) {
+    if (event) event.stopPropagation();
+    const item = this.selectedInterview();
+    if (!item || !item.jobId || !item.id || !email) return;
+
+    this.removingInviteeEmail.set(email);
+
+    this.apiService.removeInviteeFromInterview(item.jobId, item.id, email).subscribe({
+      next: (res) => {
+        this.removingInviteeEmail.set(null);
+        const updatedInterview = res?.interview || item.interview;
+        this.selectedInterview.set({
+          ...item,
+          interview: updatedInterview
+        });
+        const currentOverview = this.overviewData();
+        if (currentOverview) {
+          this.overviewData.set({
+            ...currentOverview,
+            groups: currentOverview.groups.map(g => ({
+              ...g,
+              interviews: g.interviews.map(i =>
+                i.id === item.id ? { ...i, interview: updatedInterview } : i
+              )
+            }))
+          });
+        }
+      },
+      error: (err) => {
+        this.removingInviteeEmail.set(null);
+        console.error('Failed to remove invitee:', err);
+      }
+    });
+  }
+
   resendInviteeEmail(email: string, event?: MouseEvent) {
     if (event) {
       event.preventDefault();
@@ -291,6 +328,19 @@ export class RecruiterInterviewsComponent implements OnInit {
         const allIds = new Set<string>();
         data.groups.forEach(g => allIds.add(g.jobId));
         this.expandedJobs.set(allIds);
+
+        // Keep open evaluation panel synced with refreshed data
+        const currentSelected = this.selectedInterview();
+        if (currentSelected) {
+          for (const g of data.groups) {
+            const updated = g.interviews.find(i => i.id === currentSelected.id);
+            if (updated) {
+              this.selectedInterview.set(updated);
+              break;
+            }
+          }
+        }
+
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -369,6 +419,18 @@ export class RecruiterInterviewsComponent implements OnInit {
       }
       return next;
     });
+  }
+
+  areAllExpanded(): boolean {
+    return this.expandedJobs().size > 0;
+  }
+
+  toggleExpandCollapseAll() {
+    if (this.areAllExpanded()) {
+      this.collapseAll();
+    } else {
+      this.expandAll();
+    }
   }
 
   expandAll() {

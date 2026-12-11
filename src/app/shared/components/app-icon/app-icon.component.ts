@@ -25,7 +25,13 @@ export type AppIconName =
   | 'rocket-send'
   | 'target-goal'
   | 'calculator-consensus'
-  | 'clipboard-invoice';
+  | 'clipboard-invoice'
+  | 'refresh'
+  | 'candidates-directory'
+  | 'post-new-job'
+  | 'expand-all'
+  | 'collapse-all'
+  | 'job-listings';
 
 /**
  * Reusable Mint & Teal duotone SVG icon component (generated via Google Stitch).
@@ -35,6 +41,36 @@ export type AppIconName =
   standalone: true,
   template: `
     @switch (name()) {
+      @case ('refresh') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5" fill="#E3FDFD"/><path d="M20 11a8 8 0 0 0-13.66-5.66L4 7.7M4 3.5v4.2h4.2" stroke="#244653"/><path d="M4 13a8 8 0 0 0 13.66 5.66L20 16.3M20 20.5v-4.2h-4.2" stroke="#71C9CE"/>
+        </svg>
+      }
+      @case ('candidates-directory') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3" fill="#E3FDFD" stroke="#244653"/><circle cx="10" cy="10" r="2.5" fill="#CBF1F5" stroke="#244653"/><path d="M6.5 16.5a3.5 3.5 0 0 1 7 0" fill="#CBF1F5" stroke="#244653"/><path d="M15.5 9.5h2.5M15.5 13h2.5" stroke="#71C9CE"/>
+        </svg>
+      }
+      @case ('post-new-job') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5" fill="#CBF1F5" stroke="#244653"/><path d="M8 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke="#244653"/><path d="M2 12h9" stroke="#71C9CE"/><circle cx="17.5" cy="16.5" r="4.5" fill="#E3FDFD" stroke="#71C9CE"/><path d="M17.5 14.5v4M15.5 16.5h4" stroke="#244653"/>
+        </svg>
+      }
+      @case ('expand-all') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="4" fill="#E3FDFD" stroke="#244653"/><path d="M8 9.5L12 6l4 3.5" stroke="#71C9CE"/><path d="M7.5 12h9" stroke="#71C9CE"/><path d="M8 14.5L12 18l4-3.5" stroke="#244653"/>
+        </svg>
+      }
+      @case ('collapse-all') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="4" fill="#CBF1F5" stroke="#244653"/><path d="M8 6.5L12 10l4-3.5" stroke="#71C9CE"/><path d="M7.5 12h9" stroke="#244653"/><path d="M8 17.5L12 14l4 3.5" stroke="#244653"/>
+        </svg>
+      }
+      @case ('job-listings') {
+        <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3h9a2 2 0 0 1 2 2v12" stroke="#71C9CE"/><rect x="4" y="6" width="13" height="15" rx="2.5" fill="#E3FDFD" stroke="#244653"/><path d="M7.5 10.5h6" stroke="#71C9CE"/><path d="M7.5 14h6M7.5 17.5h4" stroke="#244653"/>
+        </svg>
+      }
       @case ('lock') {
         <svg [class]="className() + ' inline-block shrink-0'" [attr.aria-hidden]="ariaHidden()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#244653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="11" width="14" height="10" rx="2" fill="#CBF1F5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/>

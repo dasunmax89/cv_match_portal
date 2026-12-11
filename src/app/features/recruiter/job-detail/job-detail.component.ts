@@ -4,11 +4,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { JobResponse } from '../../../core/models/candidate.models';
 import { SjtComposeComponent } from '../sjt-compose/sjt-compose.component';
+import { ShareJobComponent } from '../../../shared/components/share-job/share-job.component';
 
 @Component({
   selector: 'app-job-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, SjtComposeComponent],
+  imports: [CommonModule, RouterLink, SjtComposeComponent, ShareJobComponent],
   templateUrl: './job-detail.component.html'
 })
 export class JobDetailComponent implements OnInit {

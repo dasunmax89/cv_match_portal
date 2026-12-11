@@ -116,7 +116,7 @@
       </div>
       }
 
-      <!-- Alerts & Messages -->
+      <fieldset [disabled]="isContractSigned()" class="space-y-4 disabled:opacity-75">
       @if (successMessage()) {
       <div class="p-4 rounded-xl bg-[#CBF1F5] border border-[#71C9CE] text-[#244653] text-xs font-semibold flex items-center gap-2.5 animate-in fade-in">
         <svg class="w-5 h-5 text-[#244653] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -513,6 +513,8 @@
 
       </div>
       }
+
+      </fieldset>
 
     </div>
 

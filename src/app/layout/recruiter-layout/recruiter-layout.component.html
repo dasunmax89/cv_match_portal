@@ -41,9 +41,10 @@
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-800">Locked</span>
             </button>
           } @else {
-            <a routerLink="/recruiter/create" routerLinkActive="bg-[#244653] text-white font-bold"
-              class="px-3.5 py-2 rounded-lg text-sm font-semibold text-[#244653] bg-[#E3FDFD] border border-[#A6E3E9] hover:bg-[#CBF1F5] transition-colors ml-2">
-              + Post Job
+            <a routerLink="/recruiter/create" routerLinkActive="!bg-[#244653] !text-white !border-[#244653] font-bold"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-[#244653] bg-[#E3FDFD] border border-[#A6E3E9] hover:bg-[#CBF1F5] transition-colors ml-2 whitespace-nowrap shrink-0">
+              <app-icon name="post-new-job" className="w-4 h-4" />
+              <span>Post Job</span>
             </a>
           }
         </nav>

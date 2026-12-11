@@ -18,6 +18,11 @@
     </div>
 
     <div class="flex items-center space-x-3">
+      <button (click)="fetchAppliedJobs()" type="button" [disabled]="isLoading()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] border border-[#D5EDED] hover:border-[#71C9CE] font-semibold rounded-xl text-sm transition-colors shadow-2xs cursor-pointer disabled:opacity-50">
+        <app-icon name="refresh" [className]="isLoading() ? 'w-4 h-4 animate-spin' : 'w-4 h-4'" />
+        <span>Refresh</span>
+      </button>
       <a routerLink="/candidate/dashboard"
         class="inline-flex items-center justify-center px-5 py-2.5 bg-[#244653] hover:bg-[#1A343E] text-white font-semibold rounded-xl shadow-xs hover:shadow transition-all duration-200">
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1079,6 +1084,42 @@
               <input type="text" [ngModel]="legalSignatureName()" (ngModelChange)="legalSignatureName.set($event)"
                 placeholder="e.g. Jane Doe"
                 class="w-full px-3.5 py-2.5 bg-white border border-[#D5EDED] focus:border-[#71C9CE] focus:ring-2 focus:ring-[#71C9CE]/20 rounded-xl text-xs font-bold text-[#172B32] transition-all font-mono outline-none" />
+            </div>
+
+            <!-- Optional Signature Image Upload (Monochrome) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-xs font-bold text-[#172B32]">
+                  Signature Image <span class="text-[#4E6770] font-normal">(Optional)</span>
+                </label>
+                @if (signatureImageDataUrl()) {
+                  <button type="button" (click)="removeSignatureImage()"
+                    class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer">
+                    Remove
+                  </button>
+                }
+              </div>
+              <input #signatureImgInput type="file" accept="image/*" class="hidden"
+                (change)="onSignatureFileSelected($event)" />
+              @if (signatureImageDataUrl()) {
+                <div class="p-3 bg-white border border-[#D5EDED] rounded-xl flex items-center justify-between gap-3">
+                  <img [src]="signatureImageDataUrl()!" alt="Monochrome signature preview"
+                    class="max-h-16 object-contain" />
+                  <button type="button" (click)="signatureImgInput.click()"
+                    class="px-2.5 py-1 bg-[#F8FBFA] hover:bg-[#E3FDFD] text-[#244653] border border-[#D5EDED] rounded-lg text-[11px] font-semibold cursor-pointer shrink-0">
+                    Replace
+                  </button>
+                </div>
+              } @else {
+                <button type="button" (click)="signatureImgInput.click()" [disabled]="isProcessingSignature()"
+                  class="w-full px-3.5 py-2.5 bg-white hover:bg-[#F8FBFA] border border-dashed border-[#D5EDED] hover:border-[#71C9CE] rounded-xl text-xs font-semibold text-[#244653] transition-colors cursor-pointer flex items-center justify-center gap-2">
+                  @if (isProcessingSignature()) {
+                    <span>Converting to monochrome...</span>
+                  } @else {
+                    <span>Upload picture of signature (auto-converted to monochrome)</span>
+                  }
+                </button>
+              }
             </div>
 
             <label class="flex items-start space-x-2.5 cursor-pointer select-none">
