@@ -60,7 +60,7 @@
     <div class="bg-white p-5 rounded-2xl border border-[#D5EDED] shadow-2xs space-y-1">
       <span class="text-xs font-bold uppercase tracking-wider text-[#244653]">Total Placement Pipeline (10%)</span>
       <p class="text-2xl font-extrabold text-[#244653]">
-        {{ formatCurrency(totalCommissionEstimated(), 'CHF') }}
+        {{ formatCurrency(totalCommissionEstimated(), primaryCurrency()) }}
       </p>
       <p class="text-[11px] text-[#4E6770]">
         Estimated from all offered positions
@@ -74,7 +74,7 @@
         <span class="text-[10px] font-bold uppercase tracking-wider bg-[#244653] text-white px-2 py-0.5 rounded-full">Collected</span>
       </div>
       <p class="text-2xl font-extrabold text-[#244653]">
-        {{ formatCurrency(totalCommissionPaid(), 'CHF') }}
+        {{ formatCurrency(totalCommissionPaid(), primaryCurrency()) }}
       </p>
       <p class="text-[11px] text-[#4E6770]">
         Settled client invoices

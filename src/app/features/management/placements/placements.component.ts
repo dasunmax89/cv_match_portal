@@ -36,6 +36,7 @@ export class ManagementPlacementsComponent implements OnInit {
   actionSuccess = signal<string | null>(null);
 
   popularCurrencies = POPULAR_CURRENCIES;
+  primaryCurrency = computed(() => this.filteredPlacements()[0]?.currency || 'CHF');
 
   ngOnInit() {
     this.loadPlacements();

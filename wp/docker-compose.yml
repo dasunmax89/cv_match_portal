@@ -1,0 +1,34 @@
+services:
+  # 1. Angular UI Frontend Container
+  ui:
+    build:
+      context: ./fast_api_ml_ui
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    restart: always
+
+  # 2. FastAPI Accepting API Container (Lightweight ~200MB)
+  accepting-api:
+    build:
+      context: ./fast_api_ml
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./fast_api_ml/.env
+    volumes:
+      - ./fast_api_ml:/app
+    restart: always
+
+  # 3. Standalone AI Worker Container (Heavy ML Models Pre-cached)
+  worker:
+    build:
+      context: ./fast_api_ml
+      dockerfile: Dockerfile.worker
+    env_file:
+      - ./fast_api_ml/.env
+    volumes:
+      - ./fast_api_ml:/app
+    restart: always
+
